@@ -1,0 +1,107 @@
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+
+function getAuthToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  return localStorage.getItem('terravo_token') || localStorage.getItem('travello_token');
+}
+
+export async function fetchApi<T>(endpoint: string, options?: RequestInit): Promise<T | null> {
+  try {
+    const token = getAuthToken();
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      ...(options?.headers as Record<string, string> || {}),
+    };
+
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    const res = await fetch(`${API_BASE_URL}${endpoint}`, {
+      ...options,
+      headers,
+    });
+
+    if (!res.ok) {
+      console.warn(`API request to ${endpoint} returned status ${res.status}`);
+      return null;
+    }
+
+    const data = await res.json();
+    return data.data as T;
+  } catch (error) {
+    console.warn(`API fetch error for ${endpoint}:`, error);
+    return null;
+  }
+}
+
+export const Api = {
+  getDestinations: () => fetchApi<any[]>('/destinations'),
+  getPackages: (params?: { type?: string; country?: string; maxPrice?: number; search?: string; beds?: number }) => {
+    const query = new URLSearchParams();
+    if (params?.type) query.append('type', params.type);
+    if (params?.country) query.append('country', params.country);
+    if (params?.maxPrice) query.append('maxPrice', params.maxPrice.toString());
+    if (params?.search) query.append('search', params.search);
+    if (params?.beds) query.append('beds', params.beds.toString());
+    const queryString = query.toString() ? `?${query.toString()}` : '';
+    return fetchApi<any[]>(`/packages${queryString}`);
+  },
+  getPackageById: (id: number) => fetchApi<any>(`/packages/${id}`),
+  getTransports: (params?: { type?: string; category?: string }) => {
+    const query = new URLSearchParams();
+    if (params?.type) query.append('type', params.type);
+    if (params?.category) query.append('category', params.category);
+    const queryString = query.toString() ? `?${query.toString()}` : '';
+    return fetchApi<any[]>(`/transports${queryString}`);
+  },
+  getTransportById: (id: number | string) => fetchApi<any>(`/transports/${id}`),
+  getProducts: (params?: { category?: string; search?: string }) => {
+    const query = new URLSearchParams();
+    if (params?.category && params.category !== 'All') query.append('category', params.category);
+    if (params?.search) query.append('search', params.search);
+    const queryString = query.toString() ? `?${query.toString()}` : '';
+    return fetchApi<any[]>(`/products${queryString}`);
+  },
+  getProductById: (id: number | string) => fetchApi<any>(`/products/${id}`),
+  getBlogs: (category?: string) => {
+    const query = category && category !== 'All' ? `?category=${encodeURIComponent(category)}` : '';
+    return fetchApi<any[]>(`/blogs${query}`);
+  },
+  getBlogById: (id: number) => fetchApi<any>(`/blogs/${id}`),
+  addBlogComment: (id: number, commentData: { author?: string; comment: string; avatar?: string }) =>
+    fetchApi<any>(`/blogs/${id}/comments`, {
+      method: 'POST',
+      body: JSON.stringify(commentData),
+    }),
+  updateBlogComment: (commentId: number, comment: string) =>
+    fetchApi<any>(`/blogs/comments/${commentId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ comment }),
+    }),
+  deleteBlogComment: (commentId: number) =>
+    fetchApi<any>(`/blogs/comments/${commentId}`, {
+      method: 'DELETE',
+    }),
+  createBooking: (bookingPayload: any) =>
+    fetchApi<any>('/bookings', {
+      method: 'POST',
+      body: JSON.stringify(bookingPayload),
+    }),
+  getBookings: () => fetchApi<any[]>('/bookings'),
+  getMyBookings: () => fetchApi<any[]>('/bookings/my-bookings'),
+  getSpecialOffers: () => fetchApi<any[]>('/packages?isSpecialOffer=true'),
+  getTeamMembers: () => fetchApi<any[]>('/team-members'),
+  getCoreValues: () => fetchApi<any[]>('/core-values'),
+  getSiteContent: (section: string) => fetchApi<any[]>(`/site-content?section=${section}`),
+  addToWishlist: (itemType: string, itemId: number) =>
+    fetchApi<any>('/wishlist', {
+      method: 'POST',
+      body: JSON.stringify({ itemType, itemId }),
+    }),
+  removeFromWishlist: (itemType: string, itemId: number) =>
+    fetchApi<any>(`/wishlist/${itemType}/${itemId}`, { method: 'DELETE' }),
+  getMyWishlist: () => fetchApi<any[]>('/wishlist/my-wishlist'),
+  checkWishlist: (itemType: string, itemId: number) =>
+    fetchApi<{ isIn: boolean }>(`/wishlist/check/${itemType}/${itemId}`),
+};
