@@ -1,3 +1,0 @@
-module.exports=[62634,a=>{"use strict";a.s(["default",()=>b]);let b=(0,a.i(28824).registerClientReference)(function(){throw Error("Attempted to call the default export of [project]/src/components/admin/AdminLayout.tsx from the server, but it's on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.")},"[project]/src/components/admin/AdminLayout.tsx","default")},97541,a=>{"use strict";var b=a.i(62634);a.n(b)},36102,a=>{"use strict";var b=a.i(91260),c=a.i(97541);a.s(["default",0,function({children:a}){return(0,b.jsx)(c.default,{children:a})}])},44067,function(a){a.n(a.i(36102))}];
-
-//# sourceMappingURL=src_0tmi1ho._.js.map
