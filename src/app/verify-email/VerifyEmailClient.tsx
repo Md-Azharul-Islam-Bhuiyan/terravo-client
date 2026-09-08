@@ -21,7 +21,7 @@ import Navbar from "@/components/common/Navbar";
 import Footer from "@/components/common/Footer";
 
 const API_BASE_URL =
-  process.env.NEXT_SERVER_API_URL || "http://localhost:5000/api/v1";
+  process.env.NEXT_PUBLIC_SERVER_API_URL || "http://localhost:5000/api/v1";
 
 export default function VerifyEmailClient() {
   const router = useRouter();

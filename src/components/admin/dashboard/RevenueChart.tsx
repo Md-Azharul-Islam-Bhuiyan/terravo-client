@@ -12,7 +12,7 @@ import {
 } from "recharts";
 
 const API_BASE_URL =
-  process.env.NEXT_SERVER_API_URL || "http://localhost:5000/api/v1";
+  process.env.NEXT_PUBLIC_SERVER_API_URL || "http://localhost:5000/api/v1";
 
 const defaultMonthlyData = [
   { name: "Jan", total: 4200, bookings: 2500, products: 1700 },
