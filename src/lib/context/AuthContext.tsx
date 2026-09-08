@@ -1,8 +1,14 @@
-'use client';
+"use client";
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  ReactNode,
+} from "react";
 
-import { authClient } from '@/lib/auth-client';
+import { authClient } from "@/lib/auth-client";
 
 interface User {
   id: string;
@@ -19,7 +25,10 @@ interface AuthContextType {
   user: User | null;
   token: string | null;
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  login: (
+    email: string,
+    password: string,
+  ) => Promise<{ success: boolean; error?: string }>;
   register: (data: {
     name: string;
     email: string;
@@ -39,13 +48,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+  const API_BASE_URL =
+    process.env.NEXT_SERVER_API_URL || "http://localhost:5000/api/v1";
 
   // Load user from localStorage or Better Auth session on mount
   useEffect(() => {
     const syncSession = async () => {
-      const storedToken = localStorage.getItem('terravo_token') || localStorage.getItem('travello_token');
-      const storedUser = localStorage.getItem('terravo_user') || localStorage.getItem('travello_user');
+      const storedToken =
+        localStorage.getItem("terravo_token") ||
+        localStorage.getItem("travello_token");
+      const storedUser =
+        localStorage.getItem("terravo_user") ||
+        localStorage.getItem("travello_user");
 
       if (storedToken && storedUser) {
         try {
@@ -67,17 +81,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             name: u.name,
             email: u.email,
             avatar: u.image || u.avatar,
-            role: u.role || 'USER',
-            createdAt: u.createdAt ? new Date(u.createdAt).toISOString() : undefined,
+            role: u.role || "USER",
+            createdAt: u.createdAt
+              ? new Date(u.createdAt).toISOString()
+              : undefined,
           };
-          const activeToken = s?.token || storedToken || 'oauth-session';
+          const activeToken = s?.token || storedToken || "oauth-session";
           setUser(activeUser);
           setToken(activeToken);
-          localStorage.setItem('terravo_token', activeToken);
-          localStorage.setItem('terravo_user', JSON.stringify(activeUser));
+          localStorage.setItem("terravo_token", activeToken);
+          localStorage.setItem("terravo_user", JSON.stringify(activeUser));
         }
       } catch (err) {
-        console.warn('Better Auth session check:', err);
+        console.warn("Better Auth session check:", err);
       } finally {
         setIsLoading(false);
       }
@@ -89,26 +105,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (email: string, password: string) => {
     try {
       const res = await fetch(`${API_BASE_URL}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
 
       const data = await res.json();
 
       if (!res.ok) {
-        return { success: false, error: data.message || 'Login failed' };
+        return { success: false, error: data.message || "Login failed" };
       }
 
       const { user: userData, token: authToken } = data.data;
       setUser(userData);
       setToken(authToken);
-      localStorage.setItem('terravo_token', authToken);
-      localStorage.setItem('terravo_user', JSON.stringify(userData));
+      localStorage.setItem("terravo_token", authToken);
+      localStorage.setItem("terravo_user", JSON.stringify(userData));
 
       return { success: true };
     } catch (error) {
-      return { success: false, error: 'Network error. Please try again.' };
+      return { success: false, error: "Network error. Please try again." };
     }
   };
 
@@ -121,21 +137,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }) => {
     try {
       const res = await fetch(`${API_BASE_URL}/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
       const data = await res.json();
 
       if (!res.ok) {
-        return { success: false, error: data.message || 'Registration failed' };
+        return { success: false, error: data.message || "Registration failed" };
       }
 
       // Registration successful — no token yet, user must verify email first
       return { success: true };
     } catch {
-      return { success: false, error: 'Network error. Please try again.' };
+      return { success: false, error: "Network error. Please try again." };
     }
   };
 
@@ -147,10 +163,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     setUser(null);
     setToken(null);
-    localStorage.removeItem('terravo_token');
-    localStorage.removeItem('terravo_user');
-    localStorage.removeItem('travello_token');
-    localStorage.removeItem('travello_user');
+    localStorage.removeItem("terravo_token");
+    localStorage.removeItem("terravo_user");
+    localStorage.removeItem("travello_token");
+    localStorage.removeItem("travello_user");
   };
 
   return (
@@ -163,7 +179,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         register,
         logout,
         isAuthenticated: !!user && !!token,
-        isAdmin: !!user && !!token && user.role === 'ADMIN',
+        isAdmin: !!user && !!token && user.role === "ADMIN",
       }}
     >
       {children}
@@ -174,7 +190,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 export function useAuth() {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
 }

@@ -1,27 +1,34 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { useAuth } from '@/lib/context/AuthContext';
+import { useEffect, useState } from "react";
+import { useAuth } from "@/lib/context/AuthContext";
 import {
-  DollarSign, CalendarCheck, ShoppingBag, Users,
-  Package, ShoppingCart, Car, TrendingUp
-} from 'lucide-react';
+  DollarSign,
+  CalendarCheck,
+  ShoppingBag,
+  Users,
+  Package,
+  ShoppingCart,
+  Car,
+  TrendingUp,
+} from "lucide-react";
 
-import DashboardHeader from '@/components/admin/dashboard/DashboardHeader';
-import StatCard from '@/components/admin/dashboard/StatCard';
-import RevenueChart from '@/components/admin/dashboard/RevenueChart';
-import BookingStatusChart from '@/components/admin/dashboard/BookingStatusChart';
-import SalesByCategoryChart from '@/components/admin/dashboard/SalesByCategoryChart';
-import AlertsPanel from '@/components/admin/dashboard/AlertsPanel';
-import RecentBookingsTable from '@/components/admin/dashboard/RecentBookingsTable';
-import TopPackagesTable from '@/components/admin/dashboard/TopPackagesTable';
-import TopProductsTable from '@/components/admin/dashboard/TopProductsTable';
-import TransportOverview from '@/components/admin/dashboard/TransportOverview';
-import BlogAnalytics from '@/components/admin/dashboard/BlogAnalytics';
-import ActivityTimeline from '@/components/admin/dashboard/ActivityTimeline';
-import QuickActions from '@/components/admin/dashboard/QuickActions';
+import DashboardHeader from "@/components/admin/dashboard/DashboardHeader";
+import StatCard from "@/components/admin/dashboard/StatCard";
+import RevenueChart from "@/components/admin/dashboard/RevenueChart";
+import BookingStatusChart from "@/components/admin/dashboard/BookingStatusChart";
+import SalesByCategoryChart from "@/components/admin/dashboard/SalesByCategoryChart";
+import AlertsPanel from "@/components/admin/dashboard/AlertsPanel";
+import RecentBookingsTable from "@/components/admin/dashboard/RecentBookingsTable";
+import TopPackagesTable from "@/components/admin/dashboard/TopPackagesTable";
+import TopProductsTable from "@/components/admin/dashboard/TopProductsTable";
+import TransportOverview from "@/components/admin/dashboard/TransportOverview";
+import BlogAnalytics from "@/components/admin/dashboard/BlogAnalytics";
+import ActivityTimeline from "@/components/admin/dashboard/ActivityTimeline";
+import QuickActions from "@/components/admin/dashboard/QuickActions";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+const API_BASE_URL =
+  process.env.NEXT_SERVER_API_URL || "http://localhost:5000/api/v1";
 
 export default function AdminDashboardPage() {
   const { user } = useAuth();
@@ -40,26 +47,47 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     const fetchDashboardData = async () => {
       setLoading(true);
-      const token = localStorage.getItem('terravo_token') || localStorage.getItem('travello_token');
+      const token =
+        localStorage.getItem("terravo_token") ||
+        localStorage.getItem("travello_token");
       const headers: Record<string, string> = {};
-      if (token) headers['Authorization'] = `Bearer ${token}`;
+      if (token) headers["Authorization"] = `Bearer ${token}`;
 
       try {
-        const [bookRes, pkgRes, prodRes, transRes, blogRes, userRes] = await Promise.allSettled([
-          fetch(`${API_BASE_URL}/bookings`, { headers }),
-          fetch(`${API_BASE_URL}/packages`),
-          fetch(`${API_BASE_URL}/products`),
-          fetch(`${API_BASE_URL}/transports`),
-          fetch(`${API_BASE_URL}/blogs`),
-          fetch(`${API_BASE_URL}/auth/users`, { headers }),
-        ]);
+        const [bookRes, pkgRes, prodRes, transRes, blogRes, userRes] =
+          await Promise.allSettled([
+            fetch(`${API_BASE_URL}/bookings`, { headers }),
+            fetch(`${API_BASE_URL}/packages`),
+            fetch(`${API_BASE_URL}/products`),
+            fetch(`${API_BASE_URL}/transports`),
+            fetch(`${API_BASE_URL}/blogs`),
+            fetch(`${API_BASE_URL}/auth/users`, { headers }),
+          ]);
 
-        const loadedBookings = bookRes.status === 'fulfilled' && bookRes.value.ok ? (await bookRes.value.json()).data || [] : [];
-        const loadedPackages = pkgRes.status === 'fulfilled' && pkgRes.value.ok ? (await pkgRes.value.json()).data || [] : [];
-        const loadedProducts = prodRes.status === 'fulfilled' && prodRes.value.ok ? (await prodRes.value.json()).data || [] : [];
-        const loadedTransports = transRes.status === 'fulfilled' && transRes.value.ok ? (await transRes.value.json()).data || [] : [];
-        const loadedBlogs = blogRes.status === 'fulfilled' && blogRes.value.ok ? (await blogRes.value.json()).data || [] : [];
-        const loadedUsers = userRes.status === 'fulfilled' && userRes.value.ok ? (await userRes.value.json()).data || [] : [];
+        const loadedBookings =
+          bookRes.status === "fulfilled" && bookRes.value.ok
+            ? (await bookRes.value.json()).data || []
+            : [];
+        const loadedPackages =
+          pkgRes.status === "fulfilled" && pkgRes.value.ok
+            ? (await pkgRes.value.json()).data || []
+            : [];
+        const loadedProducts =
+          prodRes.status === "fulfilled" && prodRes.value.ok
+            ? (await prodRes.value.json()).data || []
+            : [];
+        const loadedTransports =
+          transRes.status === "fulfilled" && transRes.value.ok
+            ? (await transRes.value.json()).data || []
+            : [];
+        const loadedBlogs =
+          blogRes.status === "fulfilled" && blogRes.value.ok
+            ? (await blogRes.value.json()).data || []
+            : [];
+        const loadedUsers =
+          userRes.status === "fulfilled" && userRes.value.ok
+            ? (await userRes.value.json()).data || []
+            : [];
 
         setBookings(loadedBookings);
         setPackages(loadedPackages);
@@ -68,11 +96,17 @@ export default function AdminDashboardPage() {
         setBlogs(loadedBlogs);
         setUsersCount(loadedUsers.length || 1);
 
-        const rev = loadedBookings.reduce((sum: number, b: any) => sum + Number(b.totalAmount || b.subtotal || 0), 0);
+        const rev = loadedBookings.reduce(
+          (sum: number, b: any) =>
+            sum + Number(b.totalAmount || b.subtotal || 0),
+          0,
+        );
         setTotalRevenue(rev);
-        setAvgOrderValue(loadedBookings.length > 0 ? rev / loadedBookings.length : 0);
+        setAvgOrderValue(
+          loadedBookings.length > 0 ? rev / loadedBookings.length : 0,
+        );
       } catch (err) {
-        console.error('Failed to load dashboard metrics', err);
+        console.error("Failed to load dashboard metrics", err);
       } finally {
         setLoading(false);
       }
@@ -84,20 +118,29 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       {/* 1. Header with greeting, date filter, export and Add New */}
-      <DashboardHeader userName={user?.name?.split(' ')[0] || 'Admin'} />
+      <DashboardHeader userName={user?.name?.split(" ")[0] || "Admin"} />
 
       {/* 2. Key Performance Indicators Grid (8 Cards) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Total Revenue"
-          value={`$${totalRevenue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+          value={`$${totalRevenue.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
           change={18.4}
           changeLabel="live database total"
           icon={DollarSign}
           iconColor="text-blue-400"
           iconBg="bg-blue-600/10"
           sparkColor="#3b82f6"
-          sparkData={[42, 48, 55, 52, 61, 68, 75, Math.max(10, Math.round(totalRevenue / 1000))]}
+          sparkData={[
+            42,
+            48,
+            55,
+            52,
+            61,
+            68,
+            75,
+            Math.max(10, Math.round(totalRevenue / 1000)),
+          ]}
         />
         <StatCard
           title="Total Bookings"
@@ -167,14 +210,23 @@ export default function AdminDashboardPage() {
         />
         <StatCard
           title="Avg. Order Value"
-          value={`$${avgOrderValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+          value={`$${avgOrderValue.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
           change={6.4}
           changeLabel="per customer order"
           icon={TrendingUp}
           iconColor="text-teal-400"
           iconBg="bg-teal-600/10"
           sparkColor="#14b8a6"
-          sparkData={[28, 30, 31, 31, 32, 32, 33, Math.max(10, Math.round(avgOrderValue / 10))]}
+          sparkData={[
+            28,
+            30,
+            31,
+            31,
+            32,
+            32,
+            33,
+            Math.max(10, Math.round(avgOrderValue / 10)),
+          ]}
         />
       </div>
 

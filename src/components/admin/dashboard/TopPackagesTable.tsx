@@ -1,10 +1,11 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { Star, ExternalLink } from 'lucide-react';
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { Star, ExternalLink } from "lucide-react";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+const API_BASE_URL =
+  process.env.NEXT_SERVER_API_URL || "http://localhost:5000/api/v1";
 
 interface PackageItem {
   id: string | number;
@@ -18,13 +19,57 @@ interface PackageItem {
 }
 
 const defaultPackages: PackageItem[] = [
-  { id: 1, title: 'Bali Island Paradise & Luxury Resort', country: 'Indonesia', image: 'https://images.pexels.com/photos/189296/pexels-photo-189296.jpeg?auto=compress&cs=tinysrgb&w=150', bookings: 14, revenue: '$17,500', rating: '4.9', status: 'Active' },
-  { id: 2, title: 'Swiss Alps Mountain Ski & Spa Experience', country: 'Switzerland', image: 'https://images.pexels.com/photos/1134176/pexels-photo-1134176.jpeg?auto=compress&cs=tinysrgb&w=150', bookings: 9, revenue: '$31,050', rating: '4.9', status: 'Active' },
-  { id: 3, title: 'Cox’s Bazar Ocean Wave Getaway', country: 'Bangladesh', image: 'https://images.pexels.com/photos/1450360/pexels-photo-1450360.jpeg?auto=compress&cs=tinysrgb&w=150', bookings: 12, revenue: '$10,680', rating: '4.8', status: 'Active' },
-  { id: 4, title: 'Kyoto Heritage Temples & Zen Gardens', country: 'Japan', image: 'https://images.pexels.com/photos/402028/pexels-photo-402028.jpeg?auto=compress&cs=tinysrgb&w=150', bookings: 7, revenue: '$15,400', rating: '5.0', status: 'Active' },
+  {
+    id: 1,
+    title: "Bali Island Paradise & Luxury Resort",
+    country: "Indonesia",
+    image:
+      "https://images.pexels.com/photos/189296/pexels-photo-189296.jpeg?auto=compress&cs=tinysrgb&w=150",
+    bookings: 14,
+    revenue: "$17,500",
+    rating: "4.9",
+    status: "Active",
+  },
+  {
+    id: 2,
+    title: "Swiss Alps Mountain Ski & Spa Experience",
+    country: "Switzerland",
+    image:
+      "https://images.pexels.com/photos/1134176/pexels-photo-1134176.jpeg?auto=compress&cs=tinysrgb&w=150",
+    bookings: 9,
+    revenue: "$31,050",
+    rating: "4.9",
+    status: "Active",
+  },
+  {
+    id: 3,
+    title: "Cox’s Bazar Ocean Wave Getaway",
+    country: "Bangladesh",
+    image:
+      "https://images.pexels.com/photos/1450360/pexels-photo-1450360.jpeg?auto=compress&cs=tinysrgb&w=150",
+    bookings: 12,
+    revenue: "$10,680",
+    rating: "4.8",
+    status: "Active",
+  },
+  {
+    id: 4,
+    title: "Kyoto Heritage Temples & Zen Gardens",
+    country: "Japan",
+    image:
+      "https://images.pexels.com/photos/402028/pexels-photo-402028.jpeg?auto=compress&cs=tinysrgb&w=150",
+    bookings: 7,
+    revenue: "$15,400",
+    rating: "5.0",
+    status: "Active",
+  },
 ];
 
-export default function TopPackagesTable({ initialPackages }: { initialPackages?: any[] }) {
+export default function TopPackagesTable({
+  initialPackages,
+}: {
+  initialPackages?: any[];
+}) {
   const [packages, setPackages] = useState<PackageItem[]>([]);
   const [loading, setLoading] = useState(!initialPackages);
 
@@ -34,13 +79,15 @@ export default function TopPackagesTable({ initialPackages }: { initialPackages?
       const estBookings = Math.max(1, 15 - idx * 3);
       return {
         id: p.id,
-        title: p.title || 'Tour Package',
-        country: p.destination || p.location || 'Global',
-        image: p.imgUrl || 'https://images.pexels.com/photos/189296/pexels-photo-189296.jpeg?auto=compress&cs=tinysrgb&w=150',
+        title: p.title || "Tour Package",
+        country: p.destination || p.location || "Global",
+        image:
+          p.imgUrl ||
+          "https://images.pexels.com/photos/189296/pexels-photo-189296.jpeg?auto=compress&cs=tinysrgb&w=150",
         bookings: estBookings,
         revenue: `$${(price * estBookings).toLocaleString()}`,
-        rating: p.rating ? Number(p.rating).toFixed(1) : '4.9',
-        status: 'Active',
+        rating: p.rating ? Number(p.rating).toFixed(1) : "4.9",
+        status: "Active",
       };
     });
   };
@@ -65,7 +112,7 @@ export default function TopPackagesTable({ initialPackages }: { initialPackages?
           }
         }
       } catch (err) {
-        console.error('Failed to load packages', err);
+        console.error("Failed to load packages", err);
         setPackages(defaultPackages);
       } finally {
         setLoading(false);
@@ -80,8 +127,12 @@ export default function TopPackagesTable({ initialPackages }: { initialPackages?
       <div>
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">Top Performing Packages</h3>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Live destination packages from PostgreSQL</p>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              Top Performing Packages
+            </h3>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+              Live destination packages from PostgreSQL
+            </p>
           </div>
           <Link
             href="/admin/packages"
@@ -93,7 +144,9 @@ export default function TopPackagesTable({ initialPackages }: { initialPackages?
         </div>
 
         {loading ? (
-          <div className="py-8 text-center text-xs text-slate-400">Loading live packages...</div>
+          <div className="py-8 text-center text-xs text-slate-400">
+            Loading live packages...
+          </div>
         ) : (
           <div className="space-y-3">
             {packages.map((pkg) => (
@@ -106,16 +159,26 @@ export default function TopPackagesTable({ initialPackages }: { initialPackages?
                   alt={pkg.title}
                   className="w-12 h-12 rounded-lg object-cover flex-shrink-0"
                   onError={(e) => {
-                    (e.target as HTMLElement).style.display = 'none';
+                    (e.target as HTMLElement).style.display = "none";
                   }}
                 />
                 <div className="flex-1 min-w-0">
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-white truncate">{pkg.title}</h4>
+                  <h4 className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                    {pkg.title}
+                  </h4>
                   <div className="flex items-center gap-2 mt-1 text-[11px]">
-                    <span className="text-slate-500 dark:text-slate-400">{pkg.country}</span>
-                    <span className="text-slate-300 dark:text-slate-600">•</span>
-                    <span className="text-blue-600 dark:text-blue-400 font-semibold">{pkg.bookings} bookings</span>
-                    <span className="text-slate-300 dark:text-slate-600">•</span>
+                    <span className="text-slate-500 dark:text-slate-400">
+                      {pkg.country}
+                    </span>
+                    <span className="text-slate-300 dark:text-slate-600">
+                      •
+                    </span>
+                    <span className="text-blue-600 dark:text-blue-400 font-semibold">
+                      {pkg.bookings} bookings
+                    </span>
+                    <span className="text-slate-300 dark:text-slate-600">
+                      •
+                    </span>
                     <span className="flex items-center gap-0.5 text-amber-500 dark:text-amber-400 font-bold">
                       <Star size={10} className="fill-amber-400" />
                       {pkg.rating}
@@ -123,8 +186,12 @@ export default function TopPackagesTable({ initialPackages }: { initialPackages?
                   </div>
                 </div>
                 <div className="text-right">
-                  <span className="text-xs font-black text-slate-900 dark:text-white block">{pkg.revenue}</span>
-                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">Active</span>
+                  <span className="text-xs font-black text-slate-900 dark:text-white block">
+                    {pkg.revenue}
+                  </span>
+                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                    Active
+                  </span>
                 </div>
               </div>
             ))}
