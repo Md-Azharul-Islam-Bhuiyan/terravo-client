@@ -40,30 +40,40 @@ const FREE_SHIPPING_THRESHOLD = 3000;
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [cartItems, setCartItems] = useState<CartItem[]>([
-    {
-      id: 1,
-      name: "Grand Hotel Resort Package",
-      category: "Vacation Package",
-      price: 2562,
-      quantity: 1,
-      image: "https://images.pexels.com/photos/261102/pexels-photo-261102.jpeg?auto=compress&cs=tinysrgb&w=400",
-    },
-    {
-      id: 2,
-      name: "Pro Explorer 75L Backpack",
-      category: "Travel Gear",
-      price: 189,
-      quantity: 1,
-      image: "https://images.pexels.com/photos/2905238/pexels-photo-2905238.jpeg?auto=compress&cs=tinysrgb&w=400",
-    },
-  ]);
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [mounted, setMounted] = useState(false);
 
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [promoCode, setPromoCode] = useState("");
   const [promoApplied, setPromoApplied] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [checkoutSuccess, setCheckoutSuccess] = useState(false);
+
+  // Hydrate cart from localStorage on mount
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("terravo_cart");
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) {
+          setCartItems(parsed);
+        }
+      }
+    } catch (e) {
+      console.error("Failed to parse cart from localStorage", e);
+    }
+    setMounted(true);
+  }, []);
+
+  // Sync cart to localStorage whenever cartItems change after mounting
+  useEffect(() => {
+    if (!mounted) return;
+    try {
+      localStorage.setItem("terravo_cart", JSON.stringify(cartItems));
+    } catch (e) {
+      console.error("Failed to save cart to localStorage", e);
+    }
+  }, [cartItems, mounted]);
 
   // Auto hide toast message after 3 seconds
   useEffect(() => {

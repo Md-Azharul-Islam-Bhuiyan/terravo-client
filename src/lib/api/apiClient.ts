@@ -11,7 +11,7 @@ function getAuthToken(): string | null {
 
 export async function fetchApi<T>(
   endpoint: string,
-  options?: RequestInit,
+  options?: RequestInit & { throwOnError?: boolean },
 ): Promise<T | null> {
   try {
     const token = getAuthToken();
@@ -30,13 +30,31 @@ export async function fetchApi<T>(
     });
 
     if (!res.ok) {
+      let errorData: any = null;
+      try {
+        errorData = await res.json();
+      } catch (_) {}
+
       console.warn(`API request to ${endpoint} returned status ${res.status}`);
+
+      if (options?.throwOnError || (options?.method && options.method !== 'GET')) {
+        const err: any = new Error(
+          errorData?.message || `Request failed with status ${res.status}`,
+        );
+        err.status = res.status;
+        err.data = errorData;
+        throw err;
+      }
+
       return null;
     }
 
     const data = await res.json();
     return data.data as T;
   } catch (error) {
+    if (options?.throwOnError || (options?.method && options.method !== 'GET')) {
+      throw error;
+    }
     console.warn(`API fetch error for ${endpoint}:`, error);
     return null;
   }
@@ -60,15 +78,17 @@ export const Api = {
     const queryString = query.toString() ? `?${query.toString()}` : "";
     return fetchApi<any[]>(`/packages${queryString}`);
   },
-  getPackageById: (id: number) => fetchApi<any>(`/packages/${id}`),
-  getTransports: (params?: { type?: string; category?: string }) => {
+  getPackageById: (id: number | string) => fetchApi<any>(`/packages/${id}`),
+  getTransports: (params?: { category?: string; search?: string }) => {
     const query = new URLSearchParams();
-    if (params?.type) query.append("type", params.type);
-    if (params?.category) query.append("category", params.category);
+    if (params?.category && params.category !== "All")
+      query.append("category", params.category);
+    if (params?.search) query.append("search", params.search);
     const queryString = query.toString() ? `?${query.toString()}` : "";
     return fetchApi<any[]>(`/transports${queryString}`);
   },
-  getTransportById: (id: number | string) => fetchApi<any>(`/transports/${id}`),
+  getTransportById: (id: number | string) =>
+    fetchApi<any>(`/transports/${id}`),
   getProducts: (params?: { category?: string; search?: string }) => {
     const query = new URLSearchParams();
     if (params?.category && params.category !== "All")
@@ -78,6 +98,31 @@ export const Api = {
     return fetchApi<any[]>(`/products${queryString}`);
   },
   getProductById: (id: number | string) => fetchApi<any>(`/products/${id}`),
+  getProductComments: (productId: number | string) =>
+    fetchApi<any[]>(`/products/${productId}/comments`),
+  addProductComment: (
+    productId: number | string,
+    commentData: { content?: string; comment?: string; rating?: number; author?: string; avatar?: string },
+  ) =>
+    fetchApi<any>(`/products/${productId}/comments`, {
+      method: "POST",
+      body: JSON.stringify(commentData),
+      throwOnError: true,
+    }),
+  updateProductComment: (
+    commentId: number | string,
+    data: { content?: string; comment?: string; rating?: number },
+  ) =>
+    fetchApi<any>(`/products/comments/${commentId}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+      throwOnError: true,
+    }),
+  deleteProductComment: (commentId: number | string) =>
+    fetchApi<any>(`/products/comments/${commentId}`, {
+      method: "DELETE",
+      throwOnError: true,
+    }),
   getBlogs: (category?: string) => {
     const query =
       category && category !== "All"
@@ -93,15 +138,32 @@ export const Api = {
     fetchApi<any>(`/blogs/${id}/comments`, {
       method: "POST",
       body: JSON.stringify(commentData),
+      throwOnError: true,
     }),
   updateBlogComment: (commentId: number, comment: string) =>
     fetchApi<any>(`/blogs/comments/${commentId}`, {
       method: "PATCH",
       body: JSON.stringify({ comment }),
+      throwOnError: true,
     }),
   deleteBlogComment: (commentId: number) =>
     fetchApi<any>(`/blogs/comments/${commentId}`, {
       method: "DELETE",
+      throwOnError: true,
+    }),
+  updateComment: (
+    commentId: number | string,
+    data: { comment?: string; content?: string; rating?: number },
+  ) =>
+    fetchApi<any>(`/comments/${commentId}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+      throwOnError: true,
+    }),
+  deleteComment: (commentId: number | string) =>
+    fetchApi<any>(`/comments/${commentId}`, {
+      method: "DELETE",
+      throwOnError: true,
     }),
   createBooking: (bookingPayload: any) =>
     fetchApi<any>("/bookings", {
@@ -125,4 +187,36 @@ export const Api = {
   getMyWishlist: () => fetchApi<any[]>("/wishlist/my-wishlist"),
   checkWishlist: (itemType: string, itemId: number) =>
     fetchApi<{ isIn: boolean }>(`/wishlist/check/${itemType}/${itemId}`),
+  subscribeNewsletter: (email: string) =>
+    fetchApi<{ id: string; email: string; createdAt: string; isNew: boolean }>(
+      '/newsletter/subscribe',
+      {
+        method: 'POST',
+        body: JSON.stringify({ email }),
+        throwOnError: true,
+      },
+    ),
+  updateProfile: (data: {
+    name?: string;
+    phone?: string | null;
+    country?: string | null;
+    avatar?: string | null;
+  }) =>
+    fetchApi<any>('/auth/profile', {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+      throwOnError: true,
+    }),
+  changePassword: (data: {
+    currentPassword: string;
+    newPassword: string;
+  }) =>
+    fetchApi<any>('/auth/change-password', {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+      throwOnError: true,
+    }),
 };
+
+export const api = Api;
+

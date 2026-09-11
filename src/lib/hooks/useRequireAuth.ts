@@ -1,26 +1,22 @@
 'use client';
 
-import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import { useCallback } from 'react';
 
 export function useRequireAuth() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const { isAuthenticated, user, isAdmin } = useAuth();
+  const { isAuthenticated, user, isAdmin, openAuthModal } = useAuth();
 
   const requireAuth = useCallback(
-    (callback: () => void, customRedirect?: string) => {
+    (callback: () => void) => {
       if (!isAuthenticated) {
-        const currentUrl = customRedirect || pathname || '/';
-        router.push(`/signin?redirect=${encodeURIComponent(currentUrl)}`);
+        openAuthModal('signin', callback);
         return false;
       }
       callback();
       return true;
     },
-    [isAuthenticated, pathname, router],
+    [isAuthenticated, openAuthModal],
   );
 
-  return { requireAuth, isAuthenticated, user, isAdmin };
+  return { requireAuth, isAuthenticated, user, isAdmin, openAuthModal };
 }

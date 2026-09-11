@@ -43,13 +43,17 @@ const Offer = () => {
       <div className="max-w-[1440px] mx-auto relative z-10">
         {/* Section Header */}
         <div data-aos="fade-up" className="text-center mb-16 max-w-2xl mx-auto">
-          <div className="inline-block px-4 py-1.5 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-bold uppercase tracking-widest mb-4">
-            {t.offer.sectionTag}
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-bold uppercase tracking-widest mb-4">
+            <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
+            <span>{t.offer.sectionTag || "EXCLUSIVE OPPORTUNITIES"}</span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-black text-gray-900 dark:text-white tracking-tight mb-4">
-            {t.offer.sectionTitle}
+            Discover Limited-Time{" "}
+            <span className="bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 bg-clip-text text-transparent">
+              Special Offers
+            </span>
           </h2>
-          <p className="text-slate-500 dark:text-slate-400 text-base">
+          <p className="text-slate-600 dark:text-slate-400 text-base">
             {t.offer.sectionSubtitle}
           </p>
         </div>
@@ -76,7 +80,7 @@ const Offer = () => {
                 href={`/packages/${offer.id}`}
                 data-aos="fade-up"
                 data-aos-delay={idx * 100}
-                className="group bg-slate-100 dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 hover:border-blue-500/50 shadow-xl hover:shadow-2xl hover:shadow-blue-500/10 transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between"
+                className="group bg-slate-50/90 dark:bg-slate-900/90 backdrop-blur-xl rounded-3xl overflow-hidden border border-slate-200/80 dark:border-white/[0.08] hover:border-rose-500/50 shadow-xl hover:shadow-2xl hover:shadow-rose-500/10 transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between"
               >
                 {/* Image Container */}
                 <div className="relative h-[220px] w-full overflow-hidden">

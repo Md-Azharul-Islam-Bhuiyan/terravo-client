@@ -6,6 +6,7 @@ import Link from 'next/link';
 import Topbar from '@/components/common/Topbar';
 import Navbar from '@/components/common/Navbar';
 import Footer from '@/components/common/Footer';
+import AccountSettingsTab from '@/components/dashboard/AccountSettingsTab';
 import { useAuth } from '@/lib/context/AuthContext';
 import { useWishlist } from '@/lib/context/WishlistContext';
 import { Api } from '@/lib/api/apiClient';
@@ -615,70 +616,14 @@ const DashboardPageContent = () => {
 
         {/* ═══ SETTINGS TAB ═══ */}
         {activeTab === 'settings' && (
-          <div className="space-y-6 max-w-2xl">
-            <div>
-              <h2 className="text-xl font-black text-slate-900 dark:text-white">Account Settings</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Manage your profile and preferences
-              </p>
-            </div>
-
-            {/* Profile Card */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-5 flex items-center gap-2">
-                <User size={16} className="text-blue-500" />
-                Profile Information
-              </h3>
-              <div className="flex items-center gap-5 mb-6">
-                {profilePic ? (
-                  <img
-                    src={profilePic}
-                    alt={user?.name || ''}
-                    className="w-16 h-16 rounded-2xl object-cover ring-2 ring-slate-200 dark:ring-slate-700 flex-shrink-0"
-                  />
-                ) : (
-                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center ring-2 ring-slate-200 dark:ring-slate-700 flex-shrink-0">
-                    <span className="text-2xl font-black text-white">{firstName.charAt(0)}</span>
-                  </div>
-                )}
-                <div>
-                  <h4 className="text-base font-bold text-slate-900 dark:text-white">{user?.name}</h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{user?.email}</p>
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                {[
-                  { label: 'Full Name', value: user?.name || '-' },
-                  { label: 'Email Address', value: user?.email || '-' },
-                  { label: 'Phone Number', value: user?.phone || 'Not set' },
-                  { label: 'Country', value: user?.country || 'Not set' },
-                  { label: 'Member Since', value: memberSince },
-                  { label: 'Account Role', value: user?.role === 'ADMIN' ? 'Administrator' : 'Traveler' },
-                ].map((field) => (
-                  <div key={field.label} className="flex items-center justify-between py-3 border-b border-slate-100 dark:border-slate-800 last:border-0">
-                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{field.label}</span>
-                    <span className="text-sm font-bold text-slate-900 dark:text-white">{field.value}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Danger Zone */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                <Shield size={16} className="text-slate-500" />
-                Session
-              </h3>
-              <button
-                onClick={logout}
-                className="flex items-center gap-2 px-5 py-2.5 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-600 dark:text-red-400 font-bold text-xs rounded-xl hover:bg-red-100 dark:hover:bg-red-500/20 transition-all"
-              >
-                <LogOut size={14} />
-                Sign Out
-              </button>
-            </div>
-          </div>
+          <AccountSettingsTab
+            user={user}
+            bookingsCount={bookings.length}
+            wishlistCount={wishlistItems.length}
+            memberSince={memberSince}
+            joinDays={joinDays}
+            onLogout={logout}
+          />
         )}
       </div>
 

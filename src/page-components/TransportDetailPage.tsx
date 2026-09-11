@@ -78,7 +78,7 @@ const TransportDetailPage: React.FC<TransportDetailPageProps> = ({ transportId }
   const handleToggleWishlist = async () => {
     requireAuth(async () => {
       const numId = parseInt(String(vehicle?.id || transportId)) || 1;
-      await toggleWishlist('transport', numId);
+      await toggleWishlist('transport', numId, vehicle);
     });
   };
 

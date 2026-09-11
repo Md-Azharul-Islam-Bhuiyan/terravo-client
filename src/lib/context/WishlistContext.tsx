@@ -29,7 +29,7 @@ const LOCAL_STORAGE_KEY = 'terravo_wishlist_keys';
 const LOCAL_STORAGE_ITEMS = 'terravo_wishlist_items';
 
 export function WishlistProvider({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const [wishlistItems, setWishlistItems] = useState<WishlistItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [checkedItems, setCheckedItems] = useState<Set<string>>(new Set());
@@ -40,53 +40,45 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
     return `${String(itemType).toLowerCase()}-${Number(itemId)}`;
   };
 
-  // Load from localStorage on mount
-  useEffect(() => {
-    try {
-      const storedKeys = localStorage.getItem(LOCAL_STORAGE_KEY) || localStorage.getItem('travello_wishlist_keys');
-      if (storedKeys) {
-        const parsed = JSON.parse(storedKeys);
-        if (Array.isArray(parsed)) {
-          setCheckedItems(new Set(parsed));
-        }
-      }
-      const storedItems = localStorage.getItem(LOCAL_STORAGE_ITEMS) || localStorage.getItem('travello_wishlist_items');
-      if (storedItems) {
-        const parsed = JSON.parse(storedItems);
-        if (Array.isArray(parsed)) {
-          setWishlistItems(parsed);
-        }
-      }
-    } catch {
-      // ignore
-    }
-  }, []);
-
+  // Sync wishlist whenever authentication or user ID changes
   const refreshWishlist = useCallback(async () => {
-    if (!isAuthenticated) return;
+    if (!isAuthenticated || !user?.id) {
+      // Clear wishlist state and any legacy stored keys for guests / logged-out users
+      setWishlistItems([]);
+      setCheckedItems(new Set());
+      try {
+        localStorage.removeItem(LOCAL_STORAGE_KEY);
+        localStorage.removeItem(LOCAL_STORAGE_ITEMS);
+        localStorage.removeItem('travello_wishlist_keys');
+        localStorage.removeItem('travello_wishlist_items');
+      } catch {}
+      return;
+    }
+
     setLoading(true);
     try {
       const data = await Api.getMyWishlist();
       if (data && Array.isArray(data)) {
         setWishlistItems(data);
         const serverKeys = data.map((item: WishlistItem) => getKey(item.itemType, item.itemId));
-        
-        // Merge server keys with any local keys
-        setCheckedItems((prev) => {
-          const merged = new Set([...Array.from(prev), ...serverKeys]);
-          try {
-            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(Array.from(merged)));
-            localStorage.setItem(LOCAL_STORAGE_ITEMS, JSON.stringify(data));
-          } catch {}
-          return merged;
-        });
+        const serverKeySet = new Set(serverKeys);
+        setCheckedItems(serverKeySet);
+
+        try {
+          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(serverKeys));
+          localStorage.setItem(LOCAL_STORAGE_ITEMS, JSON.stringify(data));
+        } catch {}
+      } else {
+        setWishlistItems([]);
+        setCheckedItems(new Set());
       }
     } catch {
-      // silently fail
+      setWishlistItems([]);
+      setCheckedItems(new Set());
     } finally {
       setLoading(false);
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, user?.id]);
 
   useEffect(() => {
     refreshWishlist();

@@ -28,13 +28,17 @@ const Blog = () => {
       <div className="max-w-[1440px] mx-auto">
         {/* Section Header */}
         <div data-aos="fade-up" className="text-center mb-16 max-w-2xl mx-auto">
-          <div className="inline-block px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-bold uppercase tracking-widest mb-4">
-            {t.blogSection.tag}
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-600 dark:text-blue-400 text-xs font-bold uppercase tracking-widest mb-4">
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
+            <span>{t.blogSection.tag || "FIELD NOTES & EXPEDITIONS"}</span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-black text-gray-900 dark:text-white tracking-tight mb-4">
-            {t.blogSection.title}
+            Travel Stories &amp;{" "}
+            <span className="bg-gradient-to-r from-blue-600 via-indigo-500 to-cyan-400 bg-clip-text text-transparent">
+              Global Insights
+            </span>
           </h2>
-          <p className="text-slate-500 dark:text-slate-400 text-base">
+          <p className="text-slate-600 dark:text-slate-400 text-base">
             {t.blogSection.subtitle}
           </p>
         </div>
@@ -60,7 +64,7 @@ const Blog = () => {
                 key={post.id}
                 data-aos="fade-up"
                 data-aos-delay={idx * 100}
-                className="group bg-slate-100 dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 hover:border-blue-500/50 shadow-xl hover:shadow-2xl hover:shadow-blue-500/10 transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between"
+                className="group bg-slate-50/90 dark:bg-slate-900/90 backdrop-blur-xl rounded-3xl overflow-hidden border border-slate-200/80 dark:border-white/[0.08] hover:border-blue-500/50 shadow-xl hover:shadow-2xl hover:shadow-blue-500/10 transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between"
               >
                 {/* Image Container */}
                 <div className="relative h-[220px] w-full overflow-hidden">

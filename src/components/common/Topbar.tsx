@@ -34,7 +34,7 @@ const Topbar = () => {
   const router = useRouter();
   const { requireAuth } = useRequireAuth();
   const { t, language, setLanguage } = useTranslation();
-  const { user, isAuthenticated, isAdmin, logout } = useAuth();
+  const { user, isAuthenticated, isAdmin, logout, openAuthModal } = useAuth();
   const { wishlistItems } = useWishlist();
   const {
     cartItems,
@@ -59,7 +59,7 @@ const Topbar = () => {
   const [isLanguageOpen, setIsLanguageOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [isCartAnimating, setIsCartAnimating] = useState(false);
-  const [activeModal, setActiveModal] = useState<"signin" | "bookings" | "saved" | null>(null);
+  const [activeModal, setActiveModal] = useState<"bookings" | "saved" | null>(null);
 
   // Sync cart animation with global isCartOpen
   useEffect(() => {
@@ -105,6 +105,12 @@ const Topbar = () => {
 
   return (
     <>
+      <style>{`
+        @keyframes topbarDropdownIn {
+          from { opacity: 0; transform: scale(0.92); }
+          to { opacity: 1; transform: scale(1); }
+        }
+      `}</style>
       <div className="topbar bg-white dark:bg-slate-950 border-b border-slate-200/60 dark:border-slate-800/60 py-2.5 px-4 text-xs font-medium text-slate-500 dark:text-slate-400 relative z-[60]">
         <div className="max-w-[1440px] mx-auto flex items-center justify-between">
           
@@ -147,7 +153,7 @@ const Topbar = () => {
               </button>
 
               {isCurrencyOpen && (
-                <div className="absolute right-0 mt-2 w-48 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-2 z-[70] animate-fade-in">
+                <div className="absolute right-0 mt-2.5 w-48 bg-white/90 dark:bg-slate-900/90 backdrop-blur-2xl border border-slate-200/60 dark:border-white/[0.06] rounded-2xl shadow-[0_16px_48px_-8px_rgba(0,0,0,0.15)] dark:shadow-[0_16px_48px_-8px_rgba(0,0,0,0.5)] p-2 z-[70]" style={{ animation: 'topbarDropdownIn 0.25s cubic-bezier(0.16,1,0.3,1) forwards', transformOrigin: 'top right' }}>
                   <div className="px-3 py-2 border-b border-slate-200 dark:border-slate-800 mb-1">
                     <span className="block text-xs font-bold text-gray-900 dark:text-white">Select Currency</span>
                     <span className="text-[10px] text-slate-500 dark:text-slate-400">Preferred price display</span>
@@ -205,7 +211,7 @@ const Topbar = () => {
               </button>
 
               {isLanguageOpen && (
-                <div className="absolute right-0 mt-2 w-48 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-2 z-[70] animate-fade-in">
+                <div className="absolute right-0 mt-2.5 w-52 bg-white/90 dark:bg-slate-900/90 backdrop-blur-2xl border border-slate-200/60 dark:border-white/[0.06] rounded-2xl shadow-[0_16px_48px_-8px_rgba(0,0,0,0.15)] dark:shadow-[0_16px_48px_-8px_rgba(0,0,0,0.5)] p-2 z-[70]" style={{ animation: 'topbarDropdownIn 0.25s cubic-bezier(0.16,1,0.3,1) forwards', transformOrigin: 'top right' }}>
                   <div className="px-3 py-2 border-b border-slate-200 dark:border-slate-800 mb-1">
                     <span className="block text-xs font-bold text-gray-900 dark:text-white">Select Language</span>
                     <span className="text-[10px] text-slate-500 dark:text-slate-400">Interface language</span>
@@ -246,16 +252,18 @@ const Topbar = () => {
                 onClick={(e) => {
                   e.stopPropagation();
                   setIsAccountOpen(!isAccountOpen);
+                  setIsCurrencyOpen(false);
+                  setIsLanguageOpen(false);
                 }}
-                className="flex items-center gap-1.5 hover:text-gray-900 dark:hover:text-white transition-colors py-1 px-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900 border border-transparent hover:border-slate-200 dark:hover:border-slate-800"
+                className={`flex items-center gap-1.5 transition-all duration-200 py-1 px-2.5 rounded-xl border ${isAccountOpen ? 'text-gray-900 dark:text-white bg-slate-100/80 dark:bg-white/[0.06] border-slate-200/60 dark:border-white/[0.08]' : 'hover:text-gray-900 dark:hover:text-white border-transparent hover:bg-slate-100/60 dark:hover:bg-white/[0.04] hover:border-slate-200/40 dark:hover:border-white/[0.06]'}`}
               >
-                <BiUserCircle size={18} className="text-blue-400" />
+                <BiUserCircle size={18} className={`transition-colors duration-200 ${isAccountOpen ? 'text-blue-500' : 'text-blue-400'}`} />
                 <span className="hidden sm:inline font-semibold">{t.topbar.account}</span>
               </button>
 
               {/* Account Dropdown Menu */}
               {isAccountOpen && (
-                <div className="absolute right-0 mt-2 w-52 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-2 z-[70] animate-fade-in">
+                <div className="absolute right-0 mt-2.5 w-56 bg-white/90 dark:bg-slate-900/90 backdrop-blur-2xl border border-slate-200/60 dark:border-white/[0.06] rounded-2xl shadow-[0_16px_48px_-8px_rgba(0,0,0,0.15)] dark:shadow-[0_16px_48px_-8px_rgba(0,0,0,0.5)] p-2 z-[70]" style={{ animation: 'topbarDropdownIn 0.25s cubic-bezier(0.16,1,0.3,1) forwards', transformOrigin: 'top right' }}>
                   {isAuthenticated ? (
                     <>
                       <div className="px-3 py-2 border-b border-slate-200 dark:border-slate-800 mb-1">
@@ -325,7 +333,7 @@ const Topbar = () => {
                       <button
                         onClick={() => {
                           setIsAccountOpen(false);
-                          router.push('/signin');
+                          openAuthModal('signin');
                         }}
                         className="w-full text-left px-3 py-2 text-xs font-semibold text-blue-400 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-xl transition-colors flex items-center gap-2"
                       >
@@ -335,7 +343,7 @@ const Topbar = () => {
                       <button
                         onClick={() => {
                           setIsAccountOpen(false);
-                          router.push('/register');
+                          openAuthModal('register');
                         }}
                         className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-xl transition-colors flex items-center gap-2"
                       >
@@ -345,7 +353,9 @@ const Topbar = () => {
                       <button
                         onClick={() => {
                           setIsAccountOpen(false);
-                          setActiveModal("bookings");
+                          openAuthModal('signin', () => {
+                            router.push('/dashboard?tab=bookings');
+                          });
                         }}
                         className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-xl transition-colors flex items-center gap-2"
                       >
@@ -395,7 +405,6 @@ const Topbar = () => {
           <div className="relative w-full max-w-md bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl z-10 animate-fade-in text-gray-900 dark:text-white">
             <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 mb-4">
               <h3 className="text-lg font-bold">
-                {activeModal === "signin" && t.accountModal.signInTitle}
                 {activeModal === "bookings" && t.accountModal.myBookingsTitle}
                 {activeModal === "saved" && t.accountModal.savedTripsTitle}
               </h3>
@@ -407,56 +416,19 @@ const Topbar = () => {
               </button>
             </div>
 
-            {activeModal === "signin" && (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  alert("Signed in successfully as Valued Traveler! 🎉");
-                  setActiveModal(null);
-                }}
-                className="space-y-4"
-              >
-                <p className="text-xs text-slate-500 dark:text-slate-400 font-light">{t.accountModal.signInDesc}</p>
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Email</label>
-                  <input
-                    type="email"
-                    required
-                    placeholder="traveler@example.com"
-                    defaultValue="contact@terravo.com"
-                    className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 text-xs text-gray-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Password</label>
-                  <input
-                    type="password"
-                    required
-                    placeholder="••••••••"
-                    defaultValue="password123"
-                    className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 text-xs text-gray-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="w-full py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs rounded-xl shadow-lg transition-all"
-                >
-                  {t.topbar.signIn}
-                </button>
-              </form>
-            )}
-
             {activeModal === "bookings" && (
               <div className="space-y-3">
-                <div className="p-3.5 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl flex items-center justify-between">
-                  <div>
-                    <span className="text-[10px] font-bold text-blue-400 uppercase">TRV-92811 • Confirmed</span>
-                    <h4 className="text-sm font-bold text-gray-900 dark:text-white mt-0.5">Grand Hotel Resort Package</h4>
-                    <span className="text-xs text-slate-500 dark:text-slate-400">Total Paid: $2,305.80 (2 Guests)</span>
-                  </div>
-                  <span className="px-2.5 py-1 bg-emerald-500/20 text-emerald-400 text-[10px] font-bold rounded-full">
-                    Active
-                  </span>
+                <div className="text-center py-6">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">No bookings yet</p>
+                  <button
+                    onClick={() => {
+                      setActiveModal(null);
+                      openAuthModal('signin', () => router.push('/dashboard?tab=bookings'));
+                    }}
+                    className="mt-2 text-xs font-semibold text-blue-500 hover:text-blue-400"
+                  >
+                    Sign In to View Bookings
+                  </button>
                 </div>
                 <button
                   onClick={() => setActiveModal(null)}
@@ -475,11 +447,11 @@ const Topbar = () => {
                     <button
                       onClick={() => {
                         setActiveModal(null);
-                        router.push('/packages');
+                        router.push('/transport');
                       }}
                       className="mt-2 text-xs font-semibold text-blue-500 hover:text-blue-400"
                     >
-                      Browse Packages
+                      Browse Transports
                     </button>
                   </div>
                 ) : (
@@ -598,7 +570,10 @@ const Topbar = () => {
                   <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{t.cart.emptyTitle}</h3>
                   <p className="text-sm text-slate-500 mb-8 max-w-[240px]">{t.cart.emptySubtitle}</p>
                   <button
-                    onClick={handleCloseCart}
+                    onClick={() => {
+                      handleCloseCart();
+                      router.push('/packages');
+                    }}
                     className="px-8 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-sm rounded-2xl transition-all shadow-lg shadow-blue-600/20 hover:shadow-blue-600/40 hover:scale-[1.02] active:scale-[0.98]"
                   >
                     {t.cart.browseBtn}

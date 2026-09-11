@@ -35,10 +35,14 @@ interface BlogDetailPageProps {
 
 interface BlogCommentItem {
   id: number;
+  blogPostId?: number;
+  userId?: string;
   author: string;
   avatar: string;
   date: string;
   comment: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 const BlogDetailPage: React.FC<BlogDetailPageProps> = ({ postId }) => {
@@ -57,7 +61,9 @@ const BlogDetailPage: React.FC<BlogDetailPageProps> = ({ postId }) => {
   const [editingCommentId, setEditingCommentId] = useState<number | null>(null);
   const [editCommentText, setEditCommentText] = useState("");
   const [updatingComment, setUpdatingComment] = useState(false);
-  const [deletingCommentId, setDeletingCommentId] = useState<number | null>(null);
+  const [commentToDelete, setCommentToDelete] = useState<BlogCommentItem | null>(null);
+  const [deletingComment, setDeletingComment] = useState(false);
+
 
   useEffect(() => {
     async function loadPost() {
@@ -78,6 +84,10 @@ const BlogDetailPage: React.FC<BlogDetailPageProps> = ({ postId }) => {
 
   const handlePostComment = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isAuthenticated) {
+      requireAuth(() => {});
+      return;
+    }
     if (!commentText.trim() || submitting) return;
 
     requireAuth(async () => {
@@ -104,10 +114,13 @@ const BlogDetailPage: React.FC<BlogDetailPageProps> = ({ postId }) => {
 
         const newComment: BlogCommentItem = res || {
           id: Date.now(),
+          userId: user?.id,
           author,
           avatar,
           date: formattedDate,
           comment: commentText.trim(),
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
         };
 
         setPost((prev: any) => ({
@@ -144,39 +157,56 @@ const BlogDetailPage: React.FC<BlogDetailPageProps> = ({ postId }) => {
 
     requireAuth(async () => {
       setUpdatingComment(true);
+      const originalComments = post?.comments;
       try {
-        await Api.updateBlogComment(commentId, editCommentText.trim());
+        const updated = await Api.updateBlogComment(commentId, editCommentText.trim());
         setPost((prev: any) => ({
           ...prev,
-          comments: prev.comments.map((c: BlogCommentItem) =>
-            c.id === commentId ? { ...c, comment: editCommentText.trim() } : c,
+          comments: (prev?.comments || []).map((c: BlogCommentItem) =>
+            c.id === commentId
+              ? {
+                  ...c,
+                  comment: editCommentText.trim(),
+                  updatedAt: updated?.updatedAt || new Date().toISOString(),
+                }
+              : c,
           ),
         }));
         setEditingCommentId(null);
         setEditCommentText("");
       } catch (err: any) {
-        alert(err?.message || "Failed to update comment");
+        // Revert state if error
+        setPost((prev: any) => ({ ...prev, comments: originalComments }));
+        alert(err?.message || "Failed to update comment. You may not be authorized.");
       } finally {
         setUpdatingComment(false);
       }
     });
   };
 
-  const handleDeleteComment = async (commentId: number) => {
-    requireAuth(async () => {
-      if (!confirm("Are you sure you want to delete this comment?")) return;
+  const handleConfirmDelete = async () => {
+    if (!commentToDelete) return;
+    const targetId = commentToDelete.id;
 
-      setDeletingCommentId(commentId);
+    requireAuth(async () => {
+      setDeletingComment(true);
+      const originalComments = post?.comments;
+
+      // Optimistic delete
+      setPost((prev: any) => ({
+        ...prev,
+        comments: (prev?.comments || []).filter((c: BlogCommentItem) => c.id !== targetId),
+      }));
+
       try {
-        await Api.deleteBlogComment(commentId);
-        setPost((prev: any) => ({
-          ...prev,
-          comments: prev.comments.filter((c: BlogCommentItem) => c.id !== commentId),
-        }));
+        await Api.deleteBlogComment(targetId);
+        setCommentToDelete(null);
       } catch (err: any) {
-        alert(err?.message || "Failed to delete comment");
+        // Revert state on failure
+        setPost((prev: any) => ({ ...prev, comments: originalComments }));
+        alert(err?.message || "Failed to delete comment. You may not be authorized.");
       } finally {
-        setDeletingCommentId(null);
+        setDeletingComment(false);
       }
     });
   };
@@ -368,23 +398,49 @@ const BlogDetailPage: React.FC<BlogDetailPageProps> = ({ postId }) => {
                     )}
                   </div>
 
+                  {!isAuthenticated && (
+                    <div className="p-3.5 bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-semibold rounded-2xl flex items-center justify-between gap-3">
+                      <span>Please sign in to join the discussion and leave a comment.</span>
+                      <button
+                        type="button"
+                        onClick={() => requireAuth(() => {})}
+                        className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl transition-all shadow-sm flex-shrink-0"
+                      >
+                        Sign In
+                      </button>
+                    </div>
+                  )}
+
                   <div>
                     <input
                       type="text"
-                      placeholder="Your Name (e.g. Alex Rivera)"
+                      placeholder={isAuthenticated ? "Your Name (e.g. Alex Rivera)" : "Please sign in to comment"}
                       value={commentName}
+                      readOnly={!isAuthenticated}
+                      onClick={() => {
+                        if (!isAuthenticated) requireAuth(() => {});
+                      }}
+                      onFocus={() => {
+                        if (!isAuthenticated) requireAuth(() => {});
+                      }}
                       onChange={(e) => setCommentName(e.target.value)}
-                      className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 text-xs text-gray-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all"
+                      className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 text-xs text-gray-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer"
                     />
                   </div>
                   <div>
                     <textarea
-                      required
                       rows={3}
-                      placeholder="Share your thoughts, experiences, or questions on this story..."
+                      placeholder={isAuthenticated ? "Share your thoughts, experiences, or questions on this story..." : "Please sign in to join the discussion and leave a comment..."}
                       value={commentText}
+                      readOnly={!isAuthenticated}
+                      onClick={() => {
+                        if (!isAuthenticated) requireAuth(() => {});
+                      }}
+                      onFocus={() => {
+                        if (!isAuthenticated) requireAuth(() => {});
+                      }}
                       onChange={(e) => setCommentText(e.target.value)}
-                      className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 text-xs text-gray-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all"
+                      className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 text-xs text-gray-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer"
                     />
                   </div>
 
@@ -406,7 +462,13 @@ const BlogDetailPage: React.FC<BlogDetailPageProps> = ({ postId }) => {
                     disabled={submitting}
                     className="flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-blue-600/30 hover:scale-105 active:scale-95 transition-all disabled:opacity-60"
                   >
-                    <span>{submitting ? "Posting..." : "Post Comment"}</span>
+                    <span>
+                      {submitting
+                        ? "Posting..."
+                        : isAuthenticated
+                        ? "Post Comment"
+                        : "Sign In to Comment"}
+                    </span>
                     <FaPaperPlane size={10} />
                   </button>
                 </form>
@@ -425,71 +487,90 @@ const BlogDetailPage: React.FC<BlogDetailPageProps> = ({ postId }) => {
                           className="w-10 h-10 rounded-full object-cover border border-slate-300 dark:border-slate-700 flex-shrink-0 shadow-sm"
                         />
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between mb-1.5">
-                            <div className="flex items-center gap-2">
-                              <h5 className="text-xs font-bold text-gray-900 dark:text-white">{c.author}</h5>
-                              <span className="text-[10px] text-slate-500 font-medium">• {c.date}</span>
-                            </div>
+                          {(() => {
+                            const isOwner = Boolean(
+                              isAuthenticated && user?.id && c.userId && String(c.userId) === String(user.id)
+                            );
+                            const isEdited = Boolean(
+                              c.updatedAt &&
+                              c.createdAt &&
+                              new Date(c.updatedAt).getTime() - new Date(c.createdAt).getTime() > 2000
+                            );
 
-                            {/* Comment Actions (Edit / Delete) */}
-                            <div className="flex items-center gap-2 opacity-80 group-hover:opacity-100 transition-opacity">
-                              {editingCommentId !== c.id && (
-                                <>
-                                  <button
-                                    onClick={() => handleStartEdit(c)}
-                                    className="p-1 text-slate-400 hover:text-blue-500 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-colors"
-                                    title="Edit comment"
-                                    aria-label="Edit comment"
-                                  >
-                                    <FaEdit size={11} />
-                                  </button>
-                                  <button
-                                    onClick={() => handleDeleteComment(c.id)}
-                                    disabled={deletingCommentId === c.id}
-                                    className="p-1 text-slate-400 hover:text-rose-500 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
-                                    title="Delete comment"
-                                    aria-label="Delete comment"
-                                  >
-                                    <FaTrash size={10} />
-                                  </button>
-                                </>
-                              )}
-                            </div>
-                          </div>
+                            return (
+                              <>
+                                <div className="flex items-center justify-between mb-1.5">
+                                  <div className="flex items-center gap-2">
+                                    <h5 className="text-xs font-bold text-gray-900 dark:text-white">{c.author}</h5>
+                                    <span className="text-[10px] text-slate-500 font-medium">• {c.date}</span>
+                                    {isEdited && (
+                                      <span className="text-[10px] text-slate-400 dark:text-slate-500 italic">
+                                        (edited)
+                                      </span>
+                                    )}
+                                  </div>
 
-                          {editingCommentId === c.id ? (
-                            <div className="mt-2 space-y-2">
-                              <textarea
-                                value={editCommentText}
-                                onChange={(e) => setEditCommentText(e.target.value)}
-                                rows={2}
-                                className="w-full bg-slate-50 dark:bg-slate-950 border border-blue-500 rounded-xl p-2.5 text-xs text-gray-900 dark:text-white focus:outline-none"
-                              />
-                              <div className="flex items-center gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => handleSaveEdit(c.id)}
-                                  disabled={updatingComment}
-                                  className="px-3 py-1 bg-blue-600 hover:bg-blue-500 text-white font-bold text-[11px] rounded-lg flex items-center gap-1 transition-all"
-                                >
-                                  <FaCheck size={10} />
-                                  <span>Save</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={handleCancelEdit}
-                                  className="px-3 py-1 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-[11px] rounded-lg flex items-center gap-1 transition-all"
-                                >
-                                  <FaTimes size={10} />
-                                  <span>Cancel</span>
-                                </button>
-                              </div>
-                            </div>
-                          ) : (
-                            <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-light">
-                              {c.comment}
-                            </p>
-                          )}
+                                  {/* Comment Actions (Edit / Delete) - STRICTLY OWNER ONLY */}
+                                  {isOwner && editingCommentId !== c.id && (
+                                    <div className="flex items-center gap-2 opacity-80 group-hover:opacity-100 transition-opacity">
+                                      <button
+                                        type="button"
+                                        onClick={() => handleStartEdit(c)}
+                                        className="p-1 text-slate-400 hover:text-blue-500 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-colors"
+                                        title="Edit comment"
+                                        aria-label="Edit comment"
+                                      >
+                                        <FaEdit size={11} />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => setCommentToDelete(c)}
+                                        className="p-1 text-slate-400 hover:text-rose-500 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
+                                        title="Delete comment"
+                                        aria-label="Delete comment"
+                                      >
+                                        <FaTrash size={10} />
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+
+                                {editingCommentId === c.id ? (
+                                  <div className="mt-2 space-y-2">
+                                    <textarea
+                                      value={editCommentText}
+                                      onChange={(e) => setEditCommentText(e.target.value)}
+                                      rows={2}
+                                      className="w-full bg-slate-50 dark:bg-slate-950 border border-blue-500 rounded-xl p-2.5 text-xs text-gray-900 dark:text-white focus:outline-none"
+                                    />
+                                    <div className="flex items-center gap-2">
+                                      <button
+                                        type="button"
+                                        onClick={() => handleSaveEdit(c.id)}
+                                        disabled={updatingComment}
+                                        className="px-3 py-1 bg-blue-600 hover:bg-blue-500 text-white font-bold text-[11px] rounded-lg flex items-center gap-1 transition-all"
+                                      >
+                                        <FaCheck size={10} />
+                                        <span>{updatingComment ? "Saving..." : "Save"}</span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={handleCancelEdit}
+                                        className="px-3 py-1 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-[11px] rounded-lg flex items-center gap-1 transition-all"
+                                      >
+                                        <FaTimes size={10} />
+                                        <span>Cancel</span>
+                                      </button>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-light">
+                                    {c.comment}
+                                  </p>
+                                )}
+                              </>
+                            );
+                          })()}
                         </div>
                       </div>
                     ))
@@ -499,6 +580,47 @@ const BlogDetailPage: React.FC<BlogDetailPageProps> = ({ postId }) => {
                     </div>
                   )}
                 </div>
+
+                {/* Delete Confirmation Modal */}
+                {commentToDelete && (
+                  <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 max-w-sm w-full shadow-2xl space-y-4">
+                      <div className="flex items-center gap-3 text-rose-500">
+                        <div className="w-10 h-10 rounded-full bg-rose-500/10 flex items-center justify-center flex-shrink-0">
+                          <FaTrash size={16} />
+                        </div>
+                        <div>
+                          <h4 className="text-sm font-bold text-slate-900 dark:text-white">Delete Comment?</h4>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">This action cannot be undone.</p>
+                        </div>
+                      </div>
+
+                      <p className="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl line-clamp-3 italic">
+                        "{commentToDelete.comment}"
+                      </p>
+
+                      <div className="flex items-center justify-end gap-2 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setCommentToDelete(null)}
+                          disabled={deletingComment}
+                          className="px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl transition-all"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleConfirmDelete}
+                          disabled={deletingComment}
+                          className="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl shadow-lg shadow-rose-600/30 transition-all flex items-center gap-1.5"
+                        >
+                          <FaTrash size={11} />
+                          <span>{deletingComment ? "Deleting..." : "Delete"}</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </section>
             </main>
           </>

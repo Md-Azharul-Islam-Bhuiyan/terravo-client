@@ -108,7 +108,9 @@ export default function SignInClient() {
     setSocialLoading(provider);
 
     try {
-      await signIn.social({ provider, callbackURL: "http://localhost:3000/" });
+      const origin = typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
+      const targetPath = redirectParam ? (redirectParam.startsWith("/") ? redirectParam : `/${redirectParam}`) : "/";
+      await signIn.social({ provider, callbackURL: `${origin}${targetPath}` });
     } catch {
       setError(`Failed to sign in with ${provider}`);
       setSocialLoading(null);

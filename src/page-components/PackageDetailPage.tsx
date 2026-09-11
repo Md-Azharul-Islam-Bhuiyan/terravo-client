@@ -63,7 +63,7 @@ const PackageDetailPage: React.FC<PackageDetailPageProps> = ({ packageId }) => {
 
   const handleToggleWishlist = async () => {
     requireAuth(async () => {
-      await toggleWishlist('package', Number(packageId));
+      await toggleWishlist('package', Number(packageId), pkg);
     });
   };
 

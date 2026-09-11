@@ -18,7 +18,7 @@ import {
   MdLocationOn,
   MdFilterList,
 } from "react-icons/md";
-import { FaWifi, FaStar, FaArrowRight, FaShoppingBag } from "react-icons/fa";
+import { FaWifi, FaStar, FaArrowRight, FaShoppingBag, FaFeatherAlt, FaLeaf, FaCompass, FaShieldAlt } from "react-icons/fa";
 import { 
   HiSearch, 
   HiX, 
@@ -36,6 +36,7 @@ import { Heart } from "lucide-react";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { useCart } from "@/lib/context/CartContext";
 import { useWishlist } from "@/lib/context/WishlistContext";
+import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { Api } from "@/lib/api/apiClient";
 
 interface PackageItem {
@@ -110,6 +111,7 @@ const formatDisplayDate = (dateStr: string) => {
 
 const Packages = () => {
   const { t } = useTranslation();
+  const { requireAuth } = useRequireAuth();
   const { addToCart, openCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
   const searchParams = useSearchParams();
@@ -278,15 +280,17 @@ const Packages = () => {
   };
 
   const handleBookNow = (pkg: PackageItem) => {
-    const numericPrice = pkg.numericPrice || parseInt(pkg.price.replace(/[^0-9]/g, "")) || 2500;
-    addToCart({
-      id: pkg.id,
-      name: pkg.title,
-      category: "Vacation Package",
-      price: numericPrice,
-      image: pkg.imgUrl,
+    requireAuth(() => {
+      const numericPrice = pkg.numericPrice || parseInt(pkg.price.replace(/[^0-9]/g, "")) || 2500;
+      addToCart({
+        id: pkg.id,
+        name: pkg.title,
+        category: "Vacation Package",
+        price: numericPrice,
+        image: pkg.imgUrl,
+      });
+      openCart();
     });
-    openCart();
   };
 
   return (
@@ -302,23 +306,52 @@ const Packages = () => {
         </div>
       </div>
 
-      {/* Page Header Banner */}
-      <div className="relative py-16 lg:py-20 px-4 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-center overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-blue-900/20 via-transparent to-transparent"></div>
-        <div className="relative z-10 max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-500 dark:text-blue-400 text-xs font-bold uppercase tracking-widest mb-3 animate-fade-in">
-            <HiSparkles className="text-amber-500 text-sm" />
-            <span>{t.packagesPage.tag}</span>
+      {/* Atmospheric Hero Header Banner */}
+      <section className="relative pt-16 pb-20 px-4 overflow-hidden border-b border-slate-200/70 dark:border-slate-800/70">
+        {/* Ambient Glowing Orbs */}
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[650px] h-[300px] bg-gradient-to-r from-blue-600/15 via-indigo-600/15 to-purple-600/15 blur-[120px] rounded-full pointer-events-none" />
+        <div className="absolute -top-10 -left-10 w-72 h-72 bg-blue-500/10 blur-[80px] rounded-full pointer-events-none" />
+        <div className="absolute bottom-0 -right-10 w-80 h-80 bg-purple-500/10 blur-[90px] rounded-full pointer-events-none" />
+
+        {/* Topographic grid lines */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none" />
+
+        <div className="relative z-10 max-w-4xl mx-auto text-center">
+          {/* Eagle Crest Badge */}
+          <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/80 dark:bg-white/[0.06] backdrop-blur-xl border border-blue-500/30 dark:border-blue-400/30 text-blue-600 dark:text-blue-400 text-xs font-bold uppercase tracking-widest mb-5 shadow-sm shadow-blue-500/10 hover:scale-105 transition-transform duration-300">
+            <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
+            <FaFeatherAlt className="text-sm" />
+            <span>{t.packagesPage?.tag || "CURATED EXPEDITIONS & SANCTUARIES"}</span>
           </div>
-          <h1 className="text-4xl sm:text-5xl font-black text-gray-900 dark:text-white tracking-tight mb-4">
-            {t.packagesPage.title}
-            <span className="gradient-text">{t.packagesPage.titleHighlight}</span>
+
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-gray-900 dark:text-white tracking-tight mb-4 leading-tight">
+            {t.packagesPage.title}{" "}
+            <span className="bg-gradient-to-r from-blue-600 via-indigo-500 to-cyan-400 bg-clip-text text-transparent">
+              {t.packagesPage.titleHighlight}
+            </span>
           </h1>
-          <p className="text-slate-600 dark:text-slate-400 text-base font-light max-w-xl mx-auto">
+
+          <p className="text-slate-600 dark:text-slate-300 text-base sm:text-lg font-normal leading-relaxed max-w-2xl mx-auto mb-8">
             {t.packagesPage.subtitle}
           </p>
+
+          {/* Quick Trust Chips */}
+          <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-slate-200/60 dark:border-slate-800/60 shadow-sm backdrop-blur-sm">
+              <FaLeaf className="text-emerald-500 text-xs" />
+              <span>100% Eco-Certified Lodges</span>
+            </div>
+            <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-slate-200/60 dark:border-slate-800/60 shadow-sm backdrop-blur-sm">
+              <FaCompass className="text-blue-500 text-xs" />
+              <span>Tailored Private Itineraries</span>
+            </div>
+            <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-slate-200/60 dark:border-slate-800/60 shadow-sm backdrop-blur-sm">
+              <FaShieldAlt className="text-indigo-500 text-xs" />
+              <span>24/7 Dedicated Concierge</span>
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
 
       {/* Main Content Layout: Filter Sidebar + Packages Grid */}
       <div className="py-12 lg:py-16 px-4 lg:px-8 max-w-[1440px] mx-auto w-full flex-1">
@@ -1004,7 +1037,9 @@ const Packages = () => {
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
-                          toggleWishlist('package', pkg.id, pkg);
+                          requireAuth(() => {
+                            toggleWishlist('package', pkg.id, pkg);
+                          });
                         }}
                         className={`absolute top-4 left-4 z-10 w-9 h-9 rounded-full flex items-center justify-center border transition-all duration-300 shadow-md ${
                           isInWishlist('package', pkg.id)

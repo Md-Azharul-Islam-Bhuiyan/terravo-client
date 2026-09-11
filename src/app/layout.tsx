@@ -9,6 +9,7 @@ import { ToastProvider } from "@/lib/context/ToastContext";
 import { ThemeProvider } from "next-themes";
 import SkipToContent from "@/components/common/SkipToContent";
 import ToastContainer from "@/components/common/Toast";
+import AuthModal from "@/components/auth/AuthModal";
 
 export const metadata: Metadata = {
   title: "Terravo - Travel Your World",
@@ -63,8 +64,9 @@ export default function RootLayout({
       </head>
       <body suppressHydrationWarning>
         <SkipToContent />
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
           <AuthProvider>
+            <AuthModal />
             <LanguageProvider>
               <CartProvider>
                 <WishlistProvider>

@@ -19,8 +19,9 @@ import {
   Share2, Package, Check, ShieldCheck, ChevronRight, Award,
   Sparkles, CheckCircle2, ShoppingBag, Eye, Droplets, Feather,
   Zap, Mountain, Wind, Compass, Send, ThumbsUp, MessageCircle,
-  ChevronLeft, Info, ListChecks, MessageSquare
+  ChevronLeft, Info, ListChecks, MessageSquare, Edit2, Trash2, X
 } from 'lucide-react';
+
 
 interface ShopDetailPageProps {
   productId: string;
@@ -117,14 +118,18 @@ function getSpecifications(product: any) {
   ];
 }
 
-// --- Local review type ---
+// --- Review type with ownership metadata ---
 interface ReviewItem {
   id: number;
+  productId?: number;
+  userId?: string;
   name: string;
   avatar: string;
   date: string;
   rating: number;
   comment: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 const sampleReviews: ReviewItem[] = [
@@ -147,12 +152,20 @@ const ShopDetailPage: React.FC<ShopDetailPageProps> = ({ productId }) => {
   const [activeTab, setActiveTab] = useState<'description' | 'specifications' | 'reviews'>('description');
   const [relatedProducts, setRelatedProducts] = useState<any[]>([]);
 
-  // Reviews state (client-side)
+  // Reviews state
   const [reviews, setReviews] = useState<ReviewItem[]>(sampleReviews);
   const [reviewText, setReviewText] = useState('');
   const [reviewRating, setReviewRating] = useState(5);
   const [hoverRating, setHoverRating] = useState(0);
   const [submittingReview, setSubmittingReview] = useState(false);
+
+  // Edit / Delete review state
+  const [editingReviewId, setEditingReviewId] = useState<number | null>(null);
+  const [editReviewText, setEditReviewText] = useState('');
+  const [editReviewRating, setEditReviewRating] = useState(5);
+  const [updatingReview, setUpdatingReview] = useState(false);
+  const [reviewToDelete, setReviewToDelete] = useState<ReviewItem | null>(null);
+  const [deletingReview, setDeletingReview] = useState(false);
 
   useEffect(() => {
     async function loadProduct() {
@@ -166,7 +179,45 @@ const ShopDetailPage: React.FC<ShopDetailPageProps> = ({ productId }) => {
           (idx + 1).toString() === productId
         );
       }
-      if (data) setProduct(data);
+      if (data) {
+        setProduct(data);
+
+        // Populate reviews from backend product comments if available
+        if (data.comments && Array.isArray(data.comments) && data.comments.length > 0) {
+          const mappedReviews: ReviewItem[] = data.comments.map((c: any) => ({
+            id: c.id,
+            productId: c.productId,
+            userId: c.userId,
+            name: c.author || 'Traveler',
+            avatar: c.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(c.author || 'Traveler')}`,
+            date: new Date(c.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+            rating: c.rating || 5,
+            comment: c.content || c.comment || '',
+            createdAt: c.createdAt,
+            updatedAt: c.updatedAt,
+          }));
+          setReviews(mappedReviews);
+        } else {
+          try {
+            const comments = await Api.getProductComments(data.id || productId);
+            if (comments && comments.length > 0) {
+              const mappedReviews: ReviewItem[] = comments.map((c: any) => ({
+                id: c.id,
+                productId: c.productId,
+                userId: c.userId,
+                name: c.author || 'Traveler',
+                avatar: c.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(c.author || 'Traveler')}`,
+                date: new Date(c.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+                rating: c.rating || 5,
+                comment: c.content || c.comment || '',
+                createdAt: c.createdAt,
+                updatedAt: c.updatedAt,
+              }));
+              setReviews(mappedReviews);
+            }
+          } catch (_) {}
+        }
+      }
 
       // Load related products
       const all = await Api.getProducts();
@@ -207,30 +258,126 @@ const ShopDetailPage: React.FC<ShopDetailPageProps> = ({ productId }) => {
   const handleToggleWishlist = async () => {
     requireAuth(async () => {
       const numId = parseInt(String(product?.id || productId)) || 1;
-      await toggleWishlist('product', numId);
+      await toggleWishlist('product', numId, product);
     });
   };
 
   const handleSubmitReview = () => {
+    if (!isAuthenticated) {
+      requireAuth(() => {});
+      return;
+    }
     if (!reviewText.trim()) return;
-    requireAuth(() => {
+    requireAuth(async () => {
       setSubmittingReview(true);
-      setTimeout(() => {
+      const prodId = Number(product?.id || productId);
+      const author = user?.name || 'Anonymous Traveler';
+      const avatar = user?.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(author)}`;
+
+      try {
+        const res = await Api.addProductComment(prodId, {
+          content: reviewText.trim(),
+          rating: reviewRating,
+          author,
+          avatar,
+        });
+
         const newReview: ReviewItem = {
-          id: Date.now(),
-          name: user?.name || 'Anonymous Traveler',
-          avatar: `https://i.pravatar.cc/100?u=${Date.now()}`,
+          id: res?.id || Date.now(),
+          productId: prodId,
+          userId: user?.id,
+          name: author,
+          avatar,
           date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
           rating: reviewRating,
-          comment: reviewText,
+          comment: reviewText.trim(),
+          createdAt: res?.createdAt || new Date().toISOString(),
+          updatedAt: res?.updatedAt || new Date().toISOString(),
         };
+
         setReviews((prev) => [newReview, ...prev]);
         setReviewText('');
         setReviewRating(5);
+      } catch (err: any) {
+        alert(err?.message || 'Failed to submit review');
+      } finally {
         setSubmittingReview(false);
-      }, 600);
+      }
     });
   };
+
+  const handleStartEditReview = (review: ReviewItem) => {
+    requireAuth(() => {
+      setEditingReviewId(review.id);
+      setEditReviewText(review.comment);
+      setEditReviewRating(review.rating);
+    });
+  };
+
+  const handleCancelEditReview = () => {
+    setEditingReviewId(null);
+    setEditReviewText('');
+  };
+
+  const handleSaveEditReview = async (reviewId: number) => {
+    if (!editReviewText.trim() || updatingReview) return;
+
+    requireAuth(async () => {
+      setUpdatingReview(true);
+      const originalReviews = reviews;
+
+      try {
+        const updated = await Api.updateProductComment(reviewId, {
+          content: editReviewText.trim(),
+          rating: editReviewRating,
+        });
+
+        setReviews((prev) =>
+          prev.map((r) =>
+            r.id === reviewId
+              ? {
+                  ...r,
+                  comment: editReviewText.trim(),
+                  rating: editReviewRating,
+                  updatedAt: updated?.updatedAt || new Date().toISOString(),
+                }
+              : r
+          )
+        );
+        setEditingReviewId(null);
+        setEditReviewText('');
+      } catch (err: any) {
+        setReviews(originalReviews);
+        alert(err?.message || 'Failed to update review. You may not be authorized.');
+      } finally {
+        setUpdatingReview(false);
+      }
+    });
+  };
+
+  const handleConfirmDeleteReview = async () => {
+    if (!reviewToDelete) return;
+    const targetId = reviewToDelete.id;
+
+    requireAuth(async () => {
+      setDeletingReview(true);
+      const originalReviews = reviews;
+
+      // Optimistic delete
+      setReviews((prev) => prev.filter((r) => r.id !== targetId));
+
+      try {
+        await Api.deleteProductComment(targetId);
+        setReviewToDelete(null);
+      } catch (err: any) {
+        setReviews(originalReviews);
+        alert(err?.message || 'Failed to delete review. You may not be authorized.');
+      } finally {
+        setDeletingReview(false);
+      }
+    });
+  };
+
 
   // Rating breakdown
   const ratingBreakdown = [5, 4, 3, 2, 1].map((stars) => {
@@ -756,6 +903,20 @@ const ShopDetailPage: React.FC<ShopDetailPageProps> = ({ productId }) => {
                     <MessageCircle size={18} className="text-blue-500" />
                     Write a Review
                   </h3>
+
+                  {!isAuthenticated && (
+                    <div className="mb-4 p-3.5 bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-semibold rounded-2xl flex items-center justify-between gap-3">
+                      <span>Please sign in to rate this product and leave a review.</span>
+                      <button
+                        type="button"
+                        onClick={() => requireAuth(() => {})}
+                        className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl transition-all shadow-sm flex-shrink-0"
+                      >
+                        Sign In
+                      </button>
+                    </div>
+                  )}
+
                   <div className="space-y-4">
                     {/* Star Rating Input */}
                     <div>
@@ -766,7 +927,13 @@ const ShopDetailPage: React.FC<ShopDetailPageProps> = ({ productId }) => {
                             key={s}
                             onMouseEnter={() => setHoverRating(s)}
                             onMouseLeave={() => setHoverRating(0)}
-                            onClick={() => setReviewRating(s)}
+                            onClick={() => {
+                              if (!isAuthenticated) {
+                                requireAuth(() => {});
+                                return;
+                              }
+                              setReviewRating(s);
+                            }}
                             className="p-0.5 transition-transform hover:scale-125"
                           >
                             <Star
@@ -784,59 +951,208 @@ const ShopDetailPage: React.FC<ShopDetailPageProps> = ({ productId }) => {
                     <textarea
                       rows={3}
                       value={reviewText}
+                      readOnly={!isAuthenticated}
+                      onClick={() => {
+                        if (!isAuthenticated) requireAuth(() => {});
+                      }}
+                      onFocus={() => {
+                        if (!isAuthenticated) requireAuth(() => {});
+                      }}
                       onChange={(e) => setReviewText(e.target.value)}
-                      placeholder="Share your experience with this product..."
-                      className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 resize-none transition-colors"
+                      placeholder={isAuthenticated ? "Share your experience with this product..." : "Please sign in to write a review..."}
+                      className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 resize-none transition-colors cursor-pointer"
                     />
 
                     <button
                       onClick={handleSubmitReview}
-                      disabled={submittingReview || !reviewText.trim()}
+                      disabled={submittingReview || (isAuthenticated && !reviewText.trim())}
                       className="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-sm font-bold rounded-xl shadow-lg shadow-blue-600/20 transition-all disabled:opacity-50 flex items-center gap-2"
                     >
                       <Send size={14} />
-                      {submittingReview ? 'Posting...' : 'Post Review'}
+                      {submittingReview
+                        ? 'Posting...'
+                        : isAuthenticated
+                        ? 'Post Review'
+                        : 'Sign in to Review'}
                     </button>
                   </div>
                 </div>
 
                 {/* Reviews List */}
                 <div className="space-y-4">
-                  {reviews.map((review) => (
-                    <div
-                      key={review.id}
-                      className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 hover:shadow-md transition-shadow"
-                    >
-                      <div className="flex items-start gap-3">
-                        <img
-                          src={review.avatar}
-                          alt={review.name}
-                          className="w-10 h-10 rounded-full object-cover flex-shrink-0 border-2 border-slate-200 dark:border-slate-700"
-                        />
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between gap-2 mb-1">
-                            <h4 className="text-sm font-bold text-slate-900 dark:text-white">{review.name}</h4>
-                            <span className="text-[11px] text-slate-400 dark:text-slate-500 flex-shrink-0">{review.date}</span>
+                  {reviews.map((review) => {
+                    const isOwner = Boolean(
+                      isAuthenticated && user?.id && review.userId && String(review.userId) === String(user.id)
+                    );
+                    const isEdited = Boolean(
+                      review.updatedAt &&
+                      review.createdAt &&
+                      new Date(review.updatedAt).getTime() - new Date(review.createdAt).getTime() > 2000
+                    );
+
+                    return (
+                      <div
+                        key={review.id}
+                        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 hover:shadow-md transition-shadow group"
+                      >
+                        <div className="flex items-start gap-3">
+                          <img
+                            src={review.avatar}
+                            alt={review.name}
+                            className="w-10 h-10 rounded-full object-cover flex-shrink-0 border-2 border-slate-200 dark:border-slate-700"
+                          />
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between gap-2 mb-1">
+                              <div className="flex items-center gap-2">
+                                <h4 className="text-sm font-bold text-slate-900 dark:text-white">{review.name}</h4>
+                                <span className="text-[11px] text-slate-400 dark:text-slate-500 flex-shrink-0">• {review.date}</span>
+                                {isEdited && (
+                                  <span className="text-[10px] text-slate-400 dark:text-slate-500 italic">(edited)</span>
+                                )}
+                              </div>
+
+                              {/* Owner Actions (Edit / Delete) - STRICTLY OWNER ONLY */}
+                              {isOwner && editingReviewId !== review.id && (
+                                <div className="flex items-center gap-1.5 opacity-80 group-hover:opacity-100 transition-opacity">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleStartEditReview(review)}
+                                    className="p-1 text-slate-400 hover:text-blue-500 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-colors"
+                                    title="Edit review"
+                                    aria-label="Edit review"
+                                  >
+                                    <Edit2 size={13} />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setReviewToDelete(review)}
+                                    className="p-1 text-slate-400 hover:text-rose-500 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
+                                    title="Delete review"
+                                    aria-label="Delete review"
+                                  >
+                                    <Trash2 size={13} />
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+
+                            {editingReviewId === review.id ? (
+                              <div className="mt-3 space-y-3 p-4 bg-slate-50 dark:bg-slate-800/60 border border-blue-500/40 rounded-xl">
+                                <div>
+                                  <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1 block">Rating</label>
+                                  <div className="flex items-center gap-1">
+                                    {[1, 2, 3, 4, 5].map((s) => (
+                                      <button
+                                        key={s}
+                                        type="button"
+                                        onClick={() => setEditReviewRating(s)}
+                                        className="p-0.5 transition-transform hover:scale-110"
+                                      >
+                                        <Star
+                                          size={16}
+                                          className={s <= editReviewRating ? 'text-amber-400' : 'text-slate-300 dark:text-slate-600'}
+                                          fill={s <= editReviewRating ? 'currentColor' : 'none'}
+                                        />
+                                      </button>
+                                    ))}
+                                    <span className="text-xs text-slate-500 ml-1.5">{editReviewRating}/5</span>
+                                  </div>
+                                </div>
+
+                                <div>
+                                  <textarea
+                                    value={editReviewText}
+                                    onChange={(e) => setEditReviewText(e.target.value)}
+                                    rows={3}
+                                    className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                                  />
+                                </div>
+
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleSaveEditReview(review.id)}
+                                    disabled={updatingReview}
+                                    className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-lg transition-all shadow-sm flex items-center gap-1"
+                                  >
+                                    <Check size={12} />
+                                    <span>{updatingReview ? 'Saving...' : 'Save'}</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={handleCancelEditReview}
+                                    className="px-3.5 py-1.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-lg transition-all flex items-center gap-1"
+                                  >
+                                    <X size={12} />
+                                    <span>Cancel</span>
+                                  </button>
+                                </div>
+                              </div>
+                            ) : (
+                              <>
+                                <div className="flex items-center gap-1 mb-2">
+                                  {[1, 2, 3, 4, 5].map((s) => (
+                                    <Star
+                                      key={s}
+                                      size={12}
+                                      className={s <= review.rating ? 'text-amber-400' : 'text-slate-300 dark:text-slate-700'}
+                                      fill={s <= review.rating ? 'currentColor' : 'none'}
+                                    />
+                                  ))}
+                                </div>
+                                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{review.comment}</p>
+                                <button className="mt-2 flex items-center gap-1.5 text-xs text-slate-400 hover:text-blue-500 transition-colors">
+                                  <ThumbsUp size={12} /> Helpful
+                                </button>
+                              </>
+                            )}
                           </div>
-                          <div className="flex items-center gap-1 mb-2">
-                            {[1, 2, 3, 4, 5].map((s) => (
-                              <Star
-                                key={s}
-                                size={12}
-                                className={s <= review.rating ? 'text-amber-400' : 'text-slate-300 dark:text-slate-700'}
-                                fill={s <= review.rating ? 'currentColor' : 'none'}
-                              />
-                            ))}
-                          </div>
-                          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{review.comment}</p>
-                          <button className="mt-2 flex items-center gap-1.5 text-xs text-slate-400 hover:text-blue-500 transition-colors">
-                            <ThumbsUp size={12} /> Helpful
-                          </button>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
+
+                {/* Review Delete Confirmation Modal */}
+                {reviewToDelete && (
+                  <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 max-w-sm w-full shadow-2xl space-y-4">
+                      <div className="flex items-center gap-3 text-rose-500">
+                        <div className="w-10 h-10 rounded-full bg-rose-500/10 flex items-center justify-center flex-shrink-0">
+                          <Trash2 size={18} />
+                        </div>
+                        <div>
+                          <h4 className="text-sm font-bold text-slate-900 dark:text-white">Delete Review?</h4>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">This action cannot be undone.</p>
+                        </div>
+                      </div>
+
+                      <p className="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl line-clamp-3 italic">
+                        "{reviewToDelete.comment}"
+                      </p>
+
+                      <div className="flex items-center justify-end gap-2 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setReviewToDelete(null)}
+                          disabled={deletingReview}
+                          className="px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl transition-all"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleConfirmDeleteReview}
+                          disabled={deletingReview}
+                          className="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl shadow-lg shadow-rose-600/30 transition-all flex items-center gap-1.5"
+                        >
+                          <Trash2 size={12} />
+                          <span>{deletingReview ? 'Deleting...' : 'Delete'}</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </div>

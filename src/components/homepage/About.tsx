@@ -61,15 +61,19 @@ const About = () => {
 
         {/* Right Column - Text & Feature Bullet Points */}
         <div data-aos="fade-left" className="flex flex-col justify-center">
-          <div className="inline-block px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-bold uppercase tracking-widest mb-4 w-fit">
-            {t.aboutSection.tag}
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-600 dark:text-blue-400 text-xs font-bold uppercase tracking-widest mb-4 w-fit">
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
+            <span>{t.aboutSection.tag}</span>
           </div>
           
           <h2 className="text-3xl sm:text-5xl font-black text-gray-900 dark:text-white tracking-tight mb-6 leading-tight">
-            {t.aboutSection.title}
+            We Make Every Expedition{" "}
+            <span className="bg-gradient-to-r from-blue-600 via-indigo-500 to-cyan-400 bg-clip-text text-transparent">
+              Unforgettable
+            </span>
           </h2>
           
-          <p className="text-slate-700 dark:text-slate-300 text-base leading-relaxed mb-6 font-light">
+          <p className="text-slate-600 dark:text-slate-300 text-base leading-relaxed mb-6 font-normal">
             {t.aboutSection.subtitle}
           </p>
 
@@ -98,20 +102,17 @@ const About = () => {
           {loading ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 p-4 bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 mb-8 animate-pulse">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="text-center space-y-2">
-                  <div className="h-8 bg-slate-200 dark:bg-slate-800 rounded w-16 mx-auto"></div>
-                  <div className="h-3 bg-slate-200 dark:bg-slate-800 rounded w-20 mx-auto"></div>
-                </div>
+                <div key={i} className="h-12 bg-slate-200 dark:bg-slate-800 rounded"></div>
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 p-4 bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 mb-8">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 p-5 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-sm mb-8">
               {stats.map((stat, i) => (
                 <div key={i} className={`text-center ${i === 1 ? 'border-x border-slate-200 dark:border-slate-800 px-2' : ''} ${i === 2 ? 'col-span-2 sm:col-span-1' : ''}`}>
-                  <span className="block text-2xl font-black text-blue-400">
+                  <span className="block text-2xl font-black bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
                     <AnimatedCounter value={stat.value} />
                   </span>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400">{stat.label}</span>
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">{stat.label}</span>
                 </div>
               ))}
             </div>

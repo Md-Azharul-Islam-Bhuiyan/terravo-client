@@ -7,6 +7,7 @@ import { Heart } from "lucide-react";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { useCart } from "@/lib/context/CartContext";
 import { useWishlist } from "@/lib/context/WishlistContext";
+import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 
 interface TransportCardItem {
   id?: number | string;
@@ -30,19 +31,22 @@ interface FeatureCardsProps {
 
 const FeatureCards: React.FC<FeatureCardsProps> = ({ data }) => {
   const { t } = useTranslation();
+  const { requireAuth } = useRequireAuth();
   const { addToCart, openCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
 
   const handleRent = (item: TransportCardItem, numId: number) => {
-    const dailyPrice = item.numericPricePerDay || parseInt(String(item.pricePerDay || '').replace(/[^0-9]/g, '')) || 75;
-    addToCart({
-      id: item.id || item.No || numId,
-      name: `${item.name} (1 Day Rental)`,
-      category: 'Transport Rental',
-      price: dailyPrice,
-      image: item.img,
+    requireAuth(() => {
+      const dailyPrice = item.numericPricePerDay || parseInt(String(item.pricePerDay || '').replace(/[^0-9]/g, '')) || 75;
+      addToCart({
+        id: item.id || item.No || numId,
+        name: `${item.name} (1 Day Rental)`,
+        category: 'Transport Rental',
+        price: dailyPrice,
+        image: item.img,
+      });
+      openCart();
     });
-    openCart();
   };
 
   return (
@@ -82,7 +86,9 @@ const FeatureCards: React.FC<FeatureCardsProps> = ({ data }) => {
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  toggleWishlist('transport', numId, item);
+                  requireAuth(() => {
+                    toggleWishlist('transport', numId, item);
+                  });
                 }}
                 className={`absolute top-4 right-4 z-10 w-9 h-9 rounded-full flex items-center justify-center border transition-all duration-300 shadow-md ${
                   isInWishlist('transport', numId)

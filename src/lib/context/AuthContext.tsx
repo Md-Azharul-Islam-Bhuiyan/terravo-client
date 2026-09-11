@@ -36,9 +36,14 @@ interface AuthContextType {
     phone?: string;
     country?: string;
   }) => Promise<{ success: boolean; error?: string }>;
+  updateUser: (updatedData: Partial<User>) => void;
   logout: () => void;
   isAuthenticated: boolean;
   isAdmin: boolean;
+  isAuthModalOpen: boolean;
+  authModalMode: 'signin' | 'register';
+  openAuthModal: (mode?: 'signin' | 'register', onSuccess?: () => void) => void;
+  closeAuthModal: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -47,6 +52,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  // Global Auth Modal state
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<'signin' | 'register'>('signin');
+  const [authSuccessCallback, setAuthSuccessCallback] = useState<(() => void) | null>(null);
+
+  const openAuthModal = (mode: 'signin' | 'register' = 'signin', onSuccess?: () => void) => {
+    setAuthModalMode(mode);
+    if (onSuccess) {
+      setAuthSuccessCallback(() => onSuccess);
+    } else {
+      setAuthSuccessCallback(null);
+    }
+    setIsAuthModalOpen(true);
+  };
+
+  const closeAuthModal = () => {
+    setIsAuthModalOpen(false);
+    setAuthSuccessCallback(null);
+  };
 
   const API_BASE_URL =
     process.env.NEXT_PUBLIC_SERVER_API_URL || "http://localhost:5000/api/v1";
@@ -122,6 +147,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.setItem("terravo_token", authToken);
       localStorage.setItem("terravo_user", JSON.stringify(userData));
 
+      setIsAuthModalOpen(false);
+      if (authSuccessCallback) {
+        const cb = authSuccessCallback;
+        setAuthSuccessCallback(null);
+        setTimeout(() => cb(), 50);
+      }
+
       return { success: true };
     } catch (error) {
       return { success: false, error: "Network error. Please try again." };
@@ -155,6 +187,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const updateUser = (updatedData: Partial<User>) => {
+    setUser((prev) => {
+      if (!prev) return prev;
+      const updated = { ...prev, ...updatedData };
+      localStorage.setItem("terravo_user", JSON.stringify(updated));
+      return updated;
+    });
+  };
+
   const logout = async () => {
     try {
       await authClient.signOut();
@@ -167,6 +208,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem("terravo_user");
     localStorage.removeItem("travello_token");
     localStorage.removeItem("travello_user");
+    localStorage.removeItem("terravo_wishlist_keys");
+    localStorage.removeItem("terravo_wishlist_items");
+    localStorage.removeItem("travello_wishlist_keys");
+    localStorage.removeItem("travello_wishlist_items");
   };
 
   return (
@@ -177,9 +222,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isLoading,
         login,
         register,
+        updateUser,
         logout,
         isAuthenticated: !!user && !!token,
         isAdmin: !!user && !!token && user.role === "ADMIN",
+        isAuthModalOpen,
+        authModalMode,
+        openAuthModal,
+        closeAuthModal,
       }}
     >
       {children}

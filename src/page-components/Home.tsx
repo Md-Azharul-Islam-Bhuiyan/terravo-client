@@ -76,14 +76,18 @@ const Home = () => {
             className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6"
           >
             <div>
-              <div className="inline-block px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-bold uppercase tracking-widest mb-3">
-                {t.features.sectionTag}
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-600 dark:text-blue-400 text-xs font-bold uppercase tracking-widest mb-3">
+                <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
+                <span>Private Fleet &amp; Expedition Mobility</span>
               </div>
-              <h2 className="text-3xl sm:text-5xl font-black text-gray-900 dark:text-white tracking-tight">
-                {t.features.sectionTitle}
+              <h2 className="text-3xl sm:text-5xl font-black text-gray-900 dark:text-white tracking-tight leading-tight">
+                Explore in{" "}
+                <span className="bg-gradient-to-r from-blue-600 via-indigo-500 to-cyan-400 bg-clip-text text-transparent">
+                  Sovereign Comfort
+                </span>
               </h2>
-              <p className="text-slate-500 dark:text-slate-400 text-base mt-2 max-w-xl font-light">
-                {t.features.sectionSubtitle}
+              <p className="text-slate-600 dark:text-slate-400 text-base mt-2 max-w-xl font-normal">
+                Chauffeur-driven luxury sedans, all-terrain 4x4 expedition vehicles, and executive charters tailored for your journey.
               </p>
             </div>
 
