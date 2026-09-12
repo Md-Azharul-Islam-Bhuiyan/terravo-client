@@ -615,6 +615,7 @@ export default function ProductsPage() {
                 value={form.image || ""}
                 onChange={(url) => setForm({ ...form, image: url })}
                 label="Image"
+                folder="terravo/products"
               />
               <div>
                 <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1.5">

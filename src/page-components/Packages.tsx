@@ -60,6 +60,7 @@ interface PackageItem {
 }
 
 const countryList = [
+  { name: "Bangladesh", flag: "🇧🇩" },
   { name: "USA", flag: "🇺🇸" },
   { name: "French Polynesia", flag: "🇵🇫" },
   { name: "Canada", flag: "🇨🇦" },
@@ -1029,6 +1030,9 @@ const Packages = () => {
                         className="h-full w-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
                         src={pkg.imgUrl}
                         alt={pkg.title}
+                        onError={(e) => {
+                          e.currentTarget.src = "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=compress&cs=tinysrgb&w=1200";
+                        }}
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"></div>
                       

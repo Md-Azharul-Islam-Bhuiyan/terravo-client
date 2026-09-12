@@ -10,6 +10,12 @@ import {
   ArrowRight, Phone, Globe, ShieldCheck
 } from 'lucide-react';
 import logo from '@/assets/terravo2.png';
+import { CountrySelectDropdown } from '@/components/common/CountrySelectDropdown';
+import { PhoneInputWithCountry } from '@/components/common/PhoneInputWithCountry';
+import {
+  detectUserCountry,
+  validatePhoneNumberByCountry,
+} from '@/lib/data/countries';
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_SERVER_API_URL || 'http://localhost:5000/api/v1';
@@ -66,6 +72,9 @@ export const AuthModal: React.FC = () => {
   const [regPassword, setRegPassword] = useState('');
   const [regPhone, setRegPhone] = useState('');
   const [regCountry, setRegCountry] = useState('');
+  const [regCountryCode, setRegCountryCode] = useState('US');
+  const [isPhoneOpen, setIsPhoneOpen] = useState(false);
+  const [isCountryOpen, setIsCountryOpen] = useState(false);
   const [showRegPassword, setShowRegPassword] = useState(false);
   const [regLoading, setRegLoading] = useState(false);
   const [regError, setRegError] = useState<string | null>(null);
@@ -81,6 +90,17 @@ export const AuthModal: React.FC = () => {
 
   useEffect(() => {
     setMounted(true);
+    let isMounted = true;
+    detectUserCountry().then((detected) => {
+      if (isMounted && detected) {
+        setRegCountryCode(detected.code);
+        setRegCountry((prev) => (prev ? prev : detected.name));
+        setRegPhone((prev) => (prev ? prev : `${detected.dialCode} `));
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // Sync mode with context
@@ -161,13 +181,26 @@ export const AuthModal: React.FC = () => {
       return;
     }
 
+    // Validate phone number according to country code if entered
+    const trimmedPhone = regPhone.trim();
+    const digitsOnly = trimmedPhone.replace(/\D/g, '');
+    let cleanedPhone: string | undefined = undefined;
+    if (trimmedPhone && digitsOnly.length > 3) {
+      const val = validatePhoneNumberByCountry(trimmedPhone, regCountryCode);
+      if (!val.isValid) {
+        setRegError(val.error || 'Please enter a valid phone number for the selected country.');
+        return;
+      }
+      cleanedPhone = val.formatted || trimmedPhone;
+    }
+
     setRegLoading(true);
     try {
       const res = await register({
         name: regName.trim(),
         email: regEmail.trim(),
         password: regPassword,
-        phone: regPhone.trim() || undefined,
+        phone: cleanedPhone,
         country: regCountry.trim() || undefined,
       });
 
@@ -259,7 +292,7 @@ export const AuthModal: React.FC = () => {
         {/* ── Floating Card ── */}
         <div
           ref={cardRef}
-          className="relative w-full max-w-[440px] my-auto overflow-hidden z-10"
+          className="relative w-full max-w-[440px] my-auto overflow-visible z-10"
           style={{
             animation: 'authModalCardIn 0.45s cubic-bezier(0.16,1,0.3,1) forwards',
           }}
@@ -674,45 +707,41 @@ export const AuthModal: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3 pt-0.5">
-                      <div className="space-y-1.5">
-                        <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 tracking-wide">
-                          Phone <span className="text-slate-300 dark:text-slate-600 text-[10px]">(Optional)</span>
+                    <div className="grid grid-cols-2 gap-3 pt-0.5 relative z-30">
+                      <div className={`space-y-1.5 relative ${isPhoneOpen ? 'z-50' : 'z-20'}`}>
+                        <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 tracking-wide uppercase">
+                          Phone Number <span className="text-slate-300 dark:text-slate-600 text-[10px] lowercase font-normal">(optional)</span>
                         </label>
-                        <div className="relative">
-                          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none z-10">
-                            <Phone size={13} className={`transition-colors duration-300 ${focusedField === 'reg-phone' ? 'text-blue-500' : 'text-slate-400 dark:text-slate-500'}`} />
-                          </div>
-                          <input
-                            type="tel"
-                            value={regPhone}
-                            onChange={(e) => setRegPhone(e.target.value)}
-                            onFocus={() => setFocusedField('reg-phone')}
-                            onBlur={() => setFocusedField(null)}
-                            placeholder="+1 555..."
-                            className={`${inputBase} ${inputFocusClass('reg-phone')} pl-9 pr-3 py-2 text-xs`}
-                          />
-                        </div>
+                        <PhoneInputWithCountry
+                          value={regPhone}
+                          defaultCountryCode={regCountryCode}
+                          heightClassName="h-10"
+                          compact
+                          onDropdownToggle={setIsPhoneOpen}
+                          onChange={(newVal) => setRegPhone(newVal)}
+                          onCountryChange={(c) => {
+                            setRegCountryCode(c.code);
+                            if (!regCountry) setRegCountry(c.name);
+                          }}
+                        />
                       </div>
 
-                      <div className="space-y-1.5">
-                        <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 tracking-wide">
-                          Country <span className="text-slate-300 dark:text-slate-600 text-[10px]">(Optional)</span>
+                      <div className={`space-y-1.5 relative ${isCountryOpen ? 'z-50' : 'z-10'}`}>
+                        <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 tracking-wide uppercase">
+                          Country / Region <span className="text-slate-300 dark:text-slate-600 text-[10px] lowercase font-normal">(optional)</span>
                         </label>
-                        <div className="relative">
-                          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none z-10">
-                            <Globe size={13} className={`transition-colors duration-300 ${focusedField === 'reg-country' ? 'text-blue-500' : 'text-slate-400 dark:text-slate-500'}`} />
-                          </div>
-                          <input
-                            type="text"
-                            value={regCountry}
-                            onChange={(e) => setRegCountry(e.target.value)}
-                            onFocus={() => setFocusedField('reg-country')}
-                            onBlur={() => setFocusedField(null)}
-                            placeholder="Norway"
-                            className={`${inputBase} ${inputFocusClass('reg-country')} pl-9 pr-3 py-2 text-xs`}
-                          />
-                        </div>
+                        <CountrySelectDropdown
+                          value={regCountry}
+                          placeholder="Select country"
+                          heightClassName="h-10"
+                          compact
+                          align="right"
+                          onDropdownToggle={setIsCountryOpen}
+                          onChange={(c) => {
+                            setRegCountry(c.name);
+                            setRegCountryCode(c.code);
+                          }}
+                        />
                       </div>
                     </div>
 
@@ -720,7 +749,7 @@ export const AuthModal: React.FC = () => {
                     <button
                       type="submit"
                       disabled={regLoading}
-                      className="relative w-full flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-2xl text-white text-sm font-bold disabled:opacity-50 transition-all duration-300 cursor-pointer overflow-hidden group mt-2"
+                      className="relative z-10 w-full flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-2xl text-white text-sm font-bold disabled:opacity-50 transition-all duration-300 cursor-pointer overflow-hidden group mt-2"
                       style={{
                         background: 'linear-gradient(135deg, #3b82f6 0%, #6366f1 50%, #3b82f6 100%)',
                         backgroundSize: '200% 100%',

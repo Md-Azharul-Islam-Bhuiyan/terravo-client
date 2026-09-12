@@ -4,11 +4,17 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/lib/context/AuthContext';
-import { FaUser, FaEnvelope, FaLock, FaPhone, FaGlobe, FaEye, FaEyeSlash } from 'react-icons/fa';
+import { FaUser, FaEnvelope, FaLock, FaEye, FaEyeSlash } from 'react-icons/fa';
 import Topbar from '@/components/common/Topbar';
 import Navbar from '@/components/common/Navbar';
 import Footer from '@/components/common/Footer';
 import logo from '@/assets/terravo2.png';
+import { CountrySelectDropdown } from '@/components/common/CountrySelectDropdown';
+import { PhoneInputWithCountry } from '@/components/common/PhoneInputWithCountry';
+import {
+  detectUserCountry,
+  validatePhoneNumberByCountry,
+} from '@/lib/data/countries';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -18,9 +24,27 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('');
   const [phone, setPhone] = useState('');
   const [country, setCountry] = useState('');
+  const [countryCode, setCountryCode] = useState('US');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isPhoneOpen, setIsPhoneOpen] = useState(false);
+  const [isCountryOpen, setIsCountryOpen] = useState(false);
+
+  // Auto-detect country via IP address
+  useEffect(() => {
+    let isMounted = true;
+    detectUserCountry().then((detected) => {
+      if (isMounted && detected) {
+        setCountryCode(detected.code);
+        setCountry((prev) => (prev ? prev : detected.name));
+        setPhone((prev) => (prev ? prev : `${detected.dialCode} `));
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -31,13 +55,27 @@ export default function RegisterPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+
+    // Validate phone number according to country code if entered
+    const trimmedPhone = phone.trim();
+    const digitsOnly = trimmedPhone.replace(/\D/g, '');
+    let cleanedPhone: string | undefined = undefined;
+    if (trimmedPhone && digitsOnly.length > 3) {
+      const val = validatePhoneNumberByCountry(trimmedPhone, countryCode);
+      if (!val.isValid) {
+        setError(val.error || 'Please enter a valid phone number for the selected country.');
+        return;
+      }
+      cleanedPhone = val.formatted || trimmedPhone;
+    }
+
     setIsLoading(true);
 
     const result = await register({
       name,
       email,
       password,
-      phone: phone || undefined,
+      phone: cleanedPhone,
       country: country || undefined,
     });
 
@@ -97,7 +135,7 @@ export default function RegisterPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="John Traveler"
-                    className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-3 text-sm text-gray-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 transition-all"
+                    className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 h-12 text-sm text-gray-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 transition-all"
                   />
                 </div>
               </div>
@@ -114,7 +152,7 @@ export default function RegisterPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="traveler@example.com"
-                    className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-3 text-sm text-gray-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 transition-all"
+                    className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 h-12 text-sm text-gray-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 transition-all"
                   />
                 </div>
               </div>
@@ -132,7 +170,7 @@ export default function RegisterPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Min 6 characters"
-                    className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-12 py-3 text-sm text-gray-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 transition-all"
+                    className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-12 h-12 text-sm text-gray-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 transition-all"
                   />
                   <button
                     type="button"
@@ -144,44 +182,47 @@ export default function RegisterPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
+              {/* Phone & Country on the same row */}
+              <div className="grid grid-cols-2 gap-3 relative z-30">
+                <div className={`relative ${isPhoneOpen ? 'z-50' : 'z-20'}`}>
                   <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1.5">
-                    Phone
+                    Phone Number (Optional)
                   </label>
-                  <div className="relative">
-                    <FaPhone className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm" />
-                    <input
-                      type="tel"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+1 234 567"
-                      className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-3 text-sm text-gray-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 transition-all"
-                    />
-                  </div>
+                  <PhoneInputWithCountry
+                    value={phone}
+                    defaultCountryCode={countryCode}
+                    heightClassName="h-12"
+                    onDropdownToggle={setIsPhoneOpen}
+                    onChange={(newVal) => setPhone(newVal)}
+                    onCountryChange={(c) => {
+                      setCountryCode(c.code);
+                      if (!country) setCountry(c.name);
+                    }}
+                  />
                 </div>
 
-                <div>
+                <div className={`relative ${isCountryOpen ? 'z-50' : 'z-10'}`}>
                   <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1.5">
-                    Country
+                    Country / Region (Optional)
                   </label>
-                  <div className="relative">
-                    <FaGlobe className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm" />
-                    <input
-                      type="text"
-                      value={country}
-                      onChange={(e) => setCountry(e.target.value)}
-                      placeholder="Your country"
-                      className="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-3 text-sm text-gray-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 transition-all"
-                    />
-                  </div>
+                  <CountrySelectDropdown
+                    value={country}
+                    placeholder="Select country"
+                    heightClassName="h-12"
+                    align="right"
+                    onDropdownToggle={setIsCountryOpen}
+                    onChange={(c) => {
+                      setCountry(c.name);
+                      setCountryCode(c.code);
+                    }}
+                  />
                 </div>
               </div>
 
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-sm rounded-xl shadow-lg shadow-blue-600/20 hover:shadow-blue-600/40 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="relative z-10 w-full py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-sm rounded-xl shadow-lg shadow-blue-600/20 hover:shadow-blue-600/40 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isLoading ? 'Creating account...' : 'Create Account'}
               </button>

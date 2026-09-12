@@ -441,11 +441,13 @@ export default function BlogsPage() {
                   value={form.image || ""}
                   onChange={(url) => setForm({ ...form, image: url })}
                   label="Blog Image"
+                  folder="terravo/blogs"
                 />
                 <ImageUploader
                   value={form.authorImage || ""}
                   onChange={(url) => setForm({ ...form, authorImage: url })}
                   label="Author Image"
+                  folder="terravo/authors"
                 />
               </div>
               <div>

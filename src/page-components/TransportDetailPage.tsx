@@ -44,7 +44,8 @@ const TransportDetailPage: React.FC<TransportDetailPageProps> = ({ transportId }
       if (!data) {
         const list = await Api.getTransports();
         data = list?.find((item: any, idx: number) =>
-          item.id === transportId ||
+          String(item.id) === String(transportId) ||
+          item.vehicleCode === transportId ||
           item.No === transportId ||
           idx.toString() === transportId ||
           (idx + 1).toString() === transportId
@@ -224,6 +225,9 @@ const TransportDetailPage: React.FC<TransportDetailPageProps> = ({ transportId }
           <img
             src={vehicle.img}
             alt={vehicle.name}
+            onError={(e) => {
+              e.currentTarget.src = "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=compress&cs=tinysrgb&w=1200";
+            }}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />

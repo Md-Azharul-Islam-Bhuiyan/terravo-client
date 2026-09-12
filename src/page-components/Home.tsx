@@ -10,6 +10,7 @@ import {
 } from "react-icons/io";
 import FeatureCards from "@/components/homepage/FeatureCards";
 import Offer from "@/components/homepage/Offer";
+import ProductShowcase from "@/components/homepage/ProductShowcase";
 import About from "@/components/homepage/About";
 import Blog from "@/components/homepage/Blog";
 import Footer from "@/components/common/Footer";
@@ -141,6 +142,7 @@ const Home = () => {
       </section>
 
       <Offer />
+      <ProductShowcase />
       <About />
       <Blog />
       <BackToTop />

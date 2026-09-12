@@ -105,9 +105,9 @@ const AboutPage = () => {
         {/* ── 1. Hero Header Banner (Eagle & Horizon Theme) ── */}
         <section className="relative pt-20 pb-28 px-4 overflow-hidden border-b border-slate-200/70 dark:border-slate-800/70">
           {/* Ambient Glowing Orbs */}
-          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gradient-to-r from-blue-600/15 via-indigo-600/15 to-purple-600/15 blur-[120px] rounded-full pointer-events-none" />
-          <div className="absolute -top-12 -left-20 w-80 h-80 bg-blue-500/10 blur-[90px] rounded-full pointer-events-none" />
-          <div className="absolute bottom-0 -right-20 w-96 h-96 bg-purple-500/10 blur-[100px] rounded-full pointer-events-none" />
+          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gradient-to-r from-blue-600/15 via-indigo-600/15 to-purple-600/15 blur-[120px] rounded-full pointer-events-none animate-pulse-glow" />
+          <div className="absolute -top-12 -left-20 w-80 h-80 bg-blue-500/10 blur-[90px] rounded-full pointer-events-none animate-float" />
+          <div className="absolute bottom-0 -right-20 w-96 h-96 bg-purple-500/10 blur-[100px] rounded-full pointer-events-none animate-float-delayed" />
 
           {/* Background subtle topographic/grid lines */}
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none" />
@@ -366,8 +366,8 @@ const AboutPage = () => {
           <div className="max-w-[1440px] mx-auto relative z-10">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center divide-y md:divide-y-0 md:divide-x divide-white/10">
               
-              <div className="pt-4 md:pt-0">
-                <span className="block text-4xl sm:text-5xl lg:text-6xl font-black bg-gradient-to-r from-white via-slate-100 to-blue-200 bg-clip-text text-transparent mb-2">
+              <div className="pt-4 md:pt-0 group hover:scale-105 transition-transform duration-300">
+                <span className="block text-4xl sm:text-5xl lg:text-6xl font-black bg-gradient-to-r from-white via-slate-100 to-blue-200 bg-clip-text text-transparent mb-2 drop-shadow-[0_0_20px_rgba(59,130,246,0.3)]">
                   <AnimatedCounter value="50+" />
                 </span>
                 <span className="text-xs sm:text-sm font-bold text-blue-300 uppercase tracking-widest block mb-1">
@@ -376,8 +376,8 @@ const AboutPage = () => {
                 <span className="text-[11px] text-slate-400">Pristine global sanctums</span>
               </div>
 
-              <div className="pt-4 md:pt-0 md:pl-8">
-                <span className="block text-4xl sm:text-5xl lg:text-6xl font-black bg-gradient-to-r from-white via-slate-100 to-indigo-200 bg-clip-text text-transparent mb-2">
+              <div className="pt-4 md:pt-0 md:pl-8 group hover:scale-105 transition-transform duration-300">
+                <span className="block text-4xl sm:text-5xl lg:text-6xl font-black bg-gradient-to-r from-white via-slate-100 to-indigo-200 bg-clip-text text-transparent mb-2 drop-shadow-[0_0_20px_rgba(99,102,241,0.3)]">
                   <AnimatedCounter value="100k+" />
                 </span>
                 <span className="text-xs sm:text-sm font-bold text-indigo-300 uppercase tracking-widest block mb-1">
@@ -386,8 +386,8 @@ const AboutPage = () => {
                 <span className="text-[11px] text-slate-400">99.4% lifelong satisfaction</span>
               </div>
 
-              <div className="pt-4 md:pt-0 md:pl-8">
-                <span className="block text-4xl sm:text-5xl lg:text-6xl font-black bg-gradient-to-r from-white via-slate-100 to-emerald-200 bg-clip-text text-transparent mb-2">
+              <div className="pt-4 md:pt-0 md:pl-8 group hover:scale-105 transition-transform duration-300">
+                <span className="block text-4xl sm:text-5xl lg:text-6xl font-black bg-gradient-to-r from-white via-slate-100 to-emerald-200 bg-clip-text text-transparent mb-2 drop-shadow-[0_0_20px_rgba(16,185,129,0.3)]">
                   <AnimatedCounter value="100%" />
                 </span>
                 <span className="text-xs sm:text-sm font-bold text-emerald-300 uppercase tracking-widest block mb-1">
@@ -396,8 +396,8 @@ const AboutPage = () => {
                 <span className="text-[11px] text-slate-400">All flights &amp; itineraries offset</span>
               </div>
 
-              <div className="pt-4 md:pt-0 md:pl-8">
-                <span className="block text-4xl sm:text-5xl lg:text-6xl font-black bg-gradient-to-r from-white via-slate-100 to-amber-200 bg-clip-text text-transparent mb-2">
+              <div className="pt-4 md:pt-0 md:pl-8 group hover:scale-105 transition-transform duration-300">
+                <span className="block text-4xl sm:text-5xl lg:text-6xl font-black bg-gradient-to-r from-white via-slate-100 to-amber-200 bg-clip-text text-transparent mb-2 drop-shadow-[0_0_20px_rgba(245,158,11,0.3)]">
                   <AnimatedCounter value="12+" />
                 </span>
                 <span className="text-xs sm:text-sm font-bold text-amber-300 uppercase tracking-widest block mb-1">
@@ -447,7 +447,7 @@ const AboutPage = () => {
                   return (
                     <div
                       key={v.id || index}
-                      className={`relative group bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200/80 dark:border-white/[0.06] p-8 rounded-3xl transition-all duration-300 hover:-translate-y-2.5 shadow-sm hover:shadow-xl ${theme.borderHover}`}
+                      className={`relative group bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200/80 dark:border-white/[0.06] p-8 rounded-3xl transition-all duration-300 hover:-translate-y-2.5 shadow-sm hover:shadow-xl ${theme.borderHover} premium-card`}
                     >
                       {/* Subtle ambient corner glow */}
                       <div className={`absolute top-0 right-0 w-28 h-28 bg-gradient-to-bl ${theme.glowColor} rounded-tr-3xl rounded-bl-full pointer-events-none opacity-40 group-hover:opacity-100 transition-opacity duration-300`} />
@@ -509,7 +509,7 @@ const AboutPage = () => {
                 {teamMembers.map((member: any) => (
                   <div
                     key={member.id}
-                    className="group bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200/80 dark:border-white/[0.08] shadow-md hover:shadow-2xl hover:border-blue-500/50 transition-all duration-500 flex flex-col"
+                    className="group bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200/80 dark:border-white/[0.08] shadow-md hover:shadow-2xl hover:border-blue-500/50 hover:shadow-blue-500/10 transition-all duration-500 flex flex-col premium-card"
                   >
                     {/* Portrait Image Container */}
                     <div className="h-80 w-full overflow-hidden relative bg-slate-900">

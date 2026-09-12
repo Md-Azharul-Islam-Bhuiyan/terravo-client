@@ -377,6 +377,7 @@ export default function DestinationsPage() {
                 value={form.imgUrl || ""}
                 onChange={(url) => setForm({ ...form, imgUrl: url })}
                 label="Image"
+                folder="terravo/destinations"
               />
               <div>
                 <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1.5">

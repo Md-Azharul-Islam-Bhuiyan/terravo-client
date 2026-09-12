@@ -1,11 +1,28 @@
-'use client'
+"use client";
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { BiUserCircle } from "react-icons/bi";
 import { BsCartFill, BsTrash } from "react-icons/bs";
-import { HiMail, HiPhone, HiX, HiPlus, HiMinus, HiCheck, HiShoppingBag, HiChevronDown } from "react-icons/hi";
-import { FaGlobe, FaLock, FaUser, FaTruck, FaBookmark, FaPassport, FaSignOutAlt } from "react-icons/fa";
+import {
+  HiMail,
+  HiPhone,
+  HiX,
+  HiPlus,
+  HiMinus,
+  HiCheck,
+  HiShoppingBag,
+  HiChevronDown,
+} from "react-icons/hi";
+import {
+  FaGlobe,
+  FaLock,
+  FaUser,
+  FaTruck,
+  FaBookmark,
+  FaPassport,
+  FaSignOutAlt,
+} from "react-icons/fa";
 import { useTranslation } from "@/lib/i18n/LanguageContext";
 import { useCart } from "@/lib/context/CartContext";
 import { useAuth } from "@/lib/context/AuthContext";
@@ -59,7 +76,9 @@ const Topbar = () => {
   const [isLanguageOpen, setIsLanguageOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [isCartAnimating, setIsCartAnimating] = useState(false);
-  const [activeModal, setActiveModal] = useState<"bookings" | "saved" | null>(null);
+  const [activeModal, setActiveModal] = useState<"bookings" | "saved" | null>(
+    null,
+  );
 
   // Sync cart animation with global isCartOpen
   useEffect(() => {
@@ -88,7 +107,10 @@ const Topbar = () => {
     return () => document.removeEventListener("click", handleClickOutside);
   }, [isAccountOpen, isCurrencyOpen, isLanguageOpen]);
 
-  const shippingProgress = Math.min((subtotal / FREE_SHIPPING_THRESHOLD) * 100, 100);
+  const shippingProgress = Math.min(
+    (subtotal / FREE_SHIPPING_THRESHOLD) * 100,
+    100,
+  );
   const amountToFreeShipping = Math.max(FREE_SHIPPING_THRESHOLD - subtotal, 0);
 
   const handleApplyPromo = (e: React.FormEvent) => {
@@ -113,7 +135,6 @@ const Topbar = () => {
       `}</style>
       <div className="topbar bg-white dark:bg-slate-950 border-b border-slate-200/60 dark:border-slate-800/60 py-2.5 px-4 text-xs font-medium text-slate-500 dark:text-slate-400 relative z-[60]">
         <div className="max-w-[1440px] mx-auto flex items-center justify-between">
-          
           {/* Left: Contact Info */}
           <div className="flex items-center gap-6">
             <a
@@ -134,7 +155,6 @@ const Topbar = () => {
 
           {/* Right: Currency, Language, Account, Cart */}
           <div className="flex items-center gap-4 sm:gap-6">
-            
             {/* Currency Selector */}
             <div className="relative hidden md:block">
               <button
@@ -147,16 +167,33 @@ const Topbar = () => {
                 }}
                 className="flex items-center gap-1.5 hover:text-gray-900 dark:hover:text-white transition-colors py-1 px-2.5 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold"
               >
-                <span className="text-[10px] text-slate-500 font-bold uppercase">{t.topbar.currency}</span>
-                <span className="text-gray-900 dark:text-white">{currency}</span>
-                <HiChevronDown className={`text-slate-400 text-xs transition-transform duration-200 ${isCurrencyOpen ? "rotate-180" : ""}`} />
+                <span className="text-[10px] text-slate-500 font-bold uppercase">
+                  {t.topbar.currency}
+                </span>
+                <span className="text-gray-900 dark:text-white">
+                  {currency}
+                </span>
+                <HiChevronDown
+                  className={`text-slate-400 text-xs transition-transform duration-200 ${isCurrencyOpen ? "rotate-180" : ""}`}
+                />
               </button>
 
               {isCurrencyOpen && (
-                <div className="absolute right-0 mt-2.5 w-48 bg-white/90 dark:bg-slate-900/90 backdrop-blur-2xl border border-slate-200/60 dark:border-white/[0.06] rounded-2xl shadow-[0_16px_48px_-8px_rgba(0,0,0,0.15)] dark:shadow-[0_16px_48px_-8px_rgba(0,0,0,0.5)] p-2 z-[70]" style={{ animation: 'topbarDropdownIn 0.25s cubic-bezier(0.16,1,0.3,1) forwards', transformOrigin: 'top right' }}>
+                <div
+                  className="absolute right-0 mt-2.5 w-48 bg-white/90 dark:bg-slate-900/90 backdrop-blur-2xl border border-slate-200/60 dark:border-white/[0.06] rounded-2xl shadow-[0_16px_48px_-8px_rgba(0,0,0,0.15)] dark:shadow-[0_16px_48px_-8px_rgba(0,0,0,0.5)] p-2 z-[70]"
+                  style={{
+                    animation:
+                      "topbarDropdownIn 0.25s cubic-bezier(0.16,1,0.3,1) forwards",
+                    transformOrigin: "top right",
+                  }}
+                >
                   <div className="px-3 py-2 border-b border-slate-200 dark:border-slate-800 mb-1">
-                    <span className="block text-xs font-bold text-gray-900 dark:text-white">Select Currency</span>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400">Preferred price display</span>
+                    <span className="block text-xs font-bold text-gray-900 dark:text-white">
+                      Select Currency
+                    </span>
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                      Preferred price display
+                    </span>
                   </div>
                   <div className="space-y-0.5">
                     {CURRENCIES.map((c) => {
@@ -178,11 +215,15 @@ const Topbar = () => {
                           <div className="flex items-center gap-2">
                             <span>{c.flag}</span>
                             <span>{c.code}</span>
-                            <span className={`text-[10px] ${isSelected ? "text-blue-100" : "text-slate-400"}`}>
+                            <span
+                              className={`text-[10px] ${isSelected ? "text-blue-100" : "text-slate-400"}`}
+                            >
                               ({c.symbol})
                             </span>
                           </div>
-                          {isSelected && <HiCheck className="text-sm flex-shrink-0" />}
+                          {isSelected && (
+                            <HiCheck className="text-sm flex-shrink-0" />
+                          )}
                         </button>
                       );
                     })}
@@ -205,16 +246,30 @@ const Topbar = () => {
               >
                 <FaGlobe className="text-blue-500 text-[11px]" />
                 <span className="text-gray-900 dark:text-white">
-                  {LANGUAGES.find((l) => l.code === language)?.nativeName || "English"}
+                  {LANGUAGES.find((l) => l.code === language)?.nativeName ||
+                    "English"}
                 </span>
-                <HiChevronDown className={`text-slate-400 text-xs transition-transform duration-200 ${isLanguageOpen ? "rotate-180" : ""}`} />
+                <HiChevronDown
+                  className={`text-slate-400 text-xs transition-transform duration-200 ${isLanguageOpen ? "rotate-180" : ""}`}
+                />
               </button>
 
               {isLanguageOpen && (
-                <div className="absolute right-0 mt-2.5 w-52 bg-white/90 dark:bg-slate-900/90 backdrop-blur-2xl border border-slate-200/60 dark:border-white/[0.06] rounded-2xl shadow-[0_16px_48px_-8px_rgba(0,0,0,0.15)] dark:shadow-[0_16px_48px_-8px_rgba(0,0,0,0.5)] p-2 z-[70]" style={{ animation: 'topbarDropdownIn 0.25s cubic-bezier(0.16,1,0.3,1) forwards', transformOrigin: 'top right' }}>
+                <div
+                  className="absolute right-0 mt-2.5 w-52 bg-white/90 dark:bg-slate-900/90 backdrop-blur-2xl border border-slate-200/60 dark:border-white/[0.06] rounded-2xl shadow-[0_16px_48px_-8px_rgba(0,0,0,0.15)] dark:shadow-[0_16px_48px_-8px_rgba(0,0,0,0.5)] p-2 z-[70]"
+                  style={{
+                    animation:
+                      "topbarDropdownIn 0.25s cubic-bezier(0.16,1,0.3,1) forwards",
+                    transformOrigin: "top right",
+                  }}
+                >
                   <div className="px-3 py-2 border-b border-slate-200 dark:border-slate-800 mb-1">
-                    <span className="block text-xs font-bold text-gray-900 dark:text-white">Select Language</span>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400">Interface language</span>
+                    <span className="block text-xs font-bold text-gray-900 dark:text-white">
+                      Select Language
+                    </span>
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                      Interface language
+                    </span>
                   </div>
                   <div className="space-y-0.5">
                     {LANGUAGES.map((lang) => {
@@ -237,7 +292,9 @@ const Topbar = () => {
                             <span>{lang.flag}</span>
                             <span>{lang.nativeName}</span>
                           </div>
-                          {isSelected && <HiCheck className="text-sm flex-shrink-0" />}
+                          {isSelected && (
+                            <HiCheck className="text-sm flex-shrink-0" />
+                          )}
                         </button>
                       );
                     })}
@@ -255,26 +312,42 @@ const Topbar = () => {
                   setIsCurrencyOpen(false);
                   setIsLanguageOpen(false);
                 }}
-                className={`flex items-center gap-1.5 transition-all duration-200 py-1 px-2.5 rounded-xl border ${isAccountOpen ? 'text-gray-900 dark:text-white bg-slate-100/80 dark:bg-white/[0.06] border-slate-200/60 dark:border-white/[0.08]' : 'hover:text-gray-900 dark:hover:text-white border-transparent hover:bg-slate-100/60 dark:hover:bg-white/[0.04] hover:border-slate-200/40 dark:hover:border-white/[0.06]'}`}
+                className={`flex items-center gap-1.5 transition-all duration-200 py-1 px-2.5 rounded-xl border ${isAccountOpen ? "text-gray-900 dark:text-white bg-slate-100/80 dark:bg-white/[0.06] border-slate-200/60 dark:border-white/[0.08]" : "hover:text-gray-900 dark:hover:text-white border-transparent hover:bg-slate-100/60 dark:hover:bg-white/[0.04] hover:border-slate-200/40 dark:hover:border-white/[0.06]"}`}
               >
-                <BiUserCircle size={18} className={`transition-colors duration-200 ${isAccountOpen ? 'text-blue-500' : 'text-blue-400'}`} />
-                <span className="hidden sm:inline font-semibold">{t.topbar.account}</span>
+                <BiUserCircle
+                  size={18}
+                  className={`transition-colors duration-200 ${isAccountOpen ? "text-blue-500" : "text-blue-400"}`}
+                />
+                <span className="hidden sm:inline font-semibold">
+                  {t.topbar.account}
+                </span>
               </button>
 
               {/* Account Dropdown Menu */}
               {isAccountOpen && (
-                <div className="absolute right-0 mt-2.5 w-56 bg-white/90 dark:bg-slate-900/90 backdrop-blur-2xl border border-slate-200/60 dark:border-white/[0.06] rounded-2xl shadow-[0_16px_48px_-8px_rgba(0,0,0,0.15)] dark:shadow-[0_16px_48px_-8px_rgba(0,0,0,0.5)] p-2 z-[70]" style={{ animation: 'topbarDropdownIn 0.25s cubic-bezier(0.16,1,0.3,1) forwards', transformOrigin: 'top right' }}>
+                <div
+                  className="absolute right-0 mt-2.5 w-56 bg-white/90 dark:bg-slate-900/90 backdrop-blur-2xl border border-slate-200/60 dark:border-white/[0.06] rounded-2xl shadow-[0_16px_48px_-8px_rgba(0,0,0,0.15)] dark:shadow-[0_16px_48px_-8px_rgba(0,0,0,0.5)] p-2 z-[70]"
+                  style={{
+                    animation:
+                      "topbarDropdownIn 0.25s cubic-bezier(0.16,1,0.3,1) forwards",
+                    transformOrigin: "top right",
+                  }}
+                >
                   {isAuthenticated ? (
                     <>
                       <div className="px-3 py-2 border-b border-slate-200 dark:border-slate-800 mb-1">
-                        <span className="block text-xs font-bold text-gray-900 dark:text-white">Welcome, {user?.name}</span>
-                        <span className="text-[10px] text-slate-500 dark:text-slate-400">{user?.email}</span>
+                        <span className="block text-xs font-bold text-gray-900 dark:text-white">
+                          Welcome, {user?.name}
+                        </span>
+                        <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                          {user?.email}
+                        </span>
                       </div>
                       {isAdmin && (
                         <button
                           onClick={() => {
                             setIsAccountOpen(false);
-                            router.push('/admin');
+                            router.push("/admin");
                           }}
                           className="w-full text-left px-3 py-2 text-xs font-semibold text-blue-400 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-xl transition-colors flex items-center gap-2"
                         >
@@ -285,27 +358,33 @@ const Topbar = () => {
                       <button
                         onClick={() => {
                           setIsAccountOpen(false);
-                          router.push('/dashboard');
+                          router.push("/dashboard");
                         }}
                         className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-xl transition-colors flex items-center gap-2"
                       >
-                        <FaPassport size={12} className="text-slate-500 dark:text-slate-400" />
+                        <FaPassport
+                          size={12}
+                          className="text-slate-500 dark:text-slate-400"
+                        />
                         <span>My Dashboard</span>
                       </button>
                       <button
                         onClick={() => {
                           setIsAccountOpen(false);
-                          router.push('/dashboard');
+                          router.push("/dashboard");
                         }}
                         className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-xl transition-colors flex items-center gap-2"
                       >
-                        <FaBookmark size={12} className="text-slate-500 dark:text-slate-400" />
+                        <FaBookmark
+                          size={12}
+                          className="text-slate-500 dark:text-slate-400"
+                        />
                         <span>{t.topbar.myBookings}</span>
                       </button>
                       <button
                         onClick={() => {
                           setIsAccountOpen(false);
-                          router.push('/dashboard?tab=wishlist');
+                          router.push("/dashboard?tab=wishlist");
                         }}
                         className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-xl transition-colors flex items-center gap-2"
                       >
@@ -327,13 +406,17 @@ const Topbar = () => {
                   ) : (
                     <>
                       <div className="px-3 py-2 border-b border-slate-200 dark:border-slate-800 mb-1">
-                        <span className="block text-xs font-bold text-gray-900 dark:text-white">{t.topbar.welcomeGuest}</span>
-                        <span className="text-[10px] text-slate-500 dark:text-slate-400">{t.topbar.signInHint}</span>
+                        <span className="block text-xs font-bold text-gray-900 dark:text-white">
+                          {t.topbar.welcomeGuest}
+                        </span>
+                        <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                          {t.topbar.signInHint}
+                        </span>
                       </div>
                       <button
                         onClick={() => {
                           setIsAccountOpen(false);
-                          openAuthModal('signin');
+                          openAuthModal("signin");
                         }}
                         className="w-full text-left px-3 py-2 text-xs font-semibold text-blue-400 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-xl transition-colors flex items-center gap-2"
                       >
@@ -343,23 +426,29 @@ const Topbar = () => {
                       <button
                         onClick={() => {
                           setIsAccountOpen(false);
-                          openAuthModal('register');
+                          openAuthModal("register");
                         }}
                         className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-xl transition-colors flex items-center gap-2"
                       >
-                        <FaUser size={12} className="text-slate-500 dark:text-slate-400" />
+                        <FaUser
+                          size={12}
+                          className="text-slate-500 dark:text-slate-400"
+                        />
                         <span>Create Account</span>
                       </button>
                       <button
                         onClick={() => {
                           setIsAccountOpen(false);
-                          openAuthModal('signin', () => {
-                            router.push('/dashboard?tab=bookings');
+                          openAuthModal("signin", () => {
+                            router.push("/dashboard?tab=bookings");
                           });
                         }}
                         className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-xl transition-colors flex items-center gap-2"
                       >
-                        <FaPassport size={12} className="text-slate-500 dark:text-slate-400" />
+                        <FaPassport
+                          size={12}
+                          className="text-slate-500 dark:text-slate-400"
+                        />
                         <span>{t.topbar.myBookings}</span>
                       </button>
                       <button
@@ -369,7 +458,10 @@ const Topbar = () => {
                         }}
                         className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-xl transition-colors flex items-center gap-2"
                       >
-                        <FaBookmark size={12} className="text-slate-500 dark:text-slate-400" />
+                        <FaBookmark
+                          size={12}
+                          className="text-slate-500 dark:text-slate-400"
+                        />
                         <span>{t.topbar.savedTrips}</span>
                       </button>
                     </>
@@ -383,8 +475,13 @@ const Topbar = () => {
               onClick={openCart}
               className="relative flex items-center p-2 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-all text-slate-700 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white group"
             >
-              <BsCartFill size={16} className="text-blue-400 group-hover:scale-110 transition-transform" />
-              <span className="hidden sm:inline text-xs font-bold ml-1.5">{t.topbar.cart}</span>
+              <BsCartFill
+                size={16}
+                className="text-blue-400 group-hover:scale-110 transition-transform"
+              />
+              <span className="hidden sm:inline text-xs font-bold ml-1.5">
+                {t.topbar.cart}
+              </span>
               {totalItemsCount > 0 && (
                 <span className="ml-1.5 bg-rose-500 text-white font-black text-[10px] px-1.5 py-0.5 rounded-full animate-pulse">
                   {totalItemsCount}
@@ -419,11 +516,15 @@ const Topbar = () => {
             {activeModal === "bookings" && (
               <div className="space-y-3">
                 <div className="text-center py-6">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">No bookings yet</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    No bookings yet
+                  </p>
                   <button
                     onClick={() => {
                       setActiveModal(null);
-                      openAuthModal('signin', () => router.push('/dashboard?tab=bookings'));
+                      openAuthModal("signin", () =>
+                        router.push("/dashboard?tab=bookings"),
+                      );
                     }}
                     className="mt-2 text-xs font-semibold text-blue-500 hover:text-blue-400"
                   >
@@ -443,11 +544,13 @@ const Topbar = () => {
               <div className="space-y-3">
                 {wishlistItems.length === 0 ? (
                   <div className="text-center py-6">
-                    <p className="text-xs text-slate-500 dark:text-slate-400">No saved trips yet</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      No saved trips yet
+                    </p>
                     <button
                       onClick={() => {
                         setActiveModal(null);
-                        router.push('/transport');
+                        router.push("/transport");
                       }}
                       className="mt-2 text-xs font-semibold text-blue-500 hover:text-blue-400"
                     >
@@ -459,8 +562,13 @@ const Topbar = () => {
                     const data = item.data;
                     const image = data?.imgUrl || data?.img || data?.image;
                     const title = data?.title || data?.name;
-                    const subtitle = data?.location || data?.category || '';
-                    const detailUrl = item.itemType === 'package' ? `/packages/${item.itemId}` : item.itemType === 'transport' ? `/transport/${item.itemId}` : `/shop/${item.itemId}`;
+                    const subtitle = data?.location || data?.category || "";
+                    const detailUrl =
+                      item.itemType === "package"
+                        ? `/packages/${item.itemId}`
+                        : item.itemType === "transport"
+                          ? `/transport/${item.itemId}`
+                          : `/shop/${item.itemId}`;
 
                     return (
                       <div
@@ -472,11 +580,19 @@ const Topbar = () => {
                         }}
                       >
                         {image && (
-                          <img src={image} alt={title} className="w-12 h-12 rounded-xl object-cover" />
+                          <img
+                            src={image}
+                            alt={title}
+                            className="w-12 h-12 rounded-xl object-cover"
+                          />
                         )}
                         <div className="flex-1 min-w-0">
-                          <h4 className="text-xs font-bold text-gray-900 dark:text-white truncate">{title}</h4>
-                          <span className="text-[10px] text-blue-400">{subtitle}</span>
+                          <h4 className="text-xs font-bold text-gray-900 dark:text-white truncate">
+                            {title}
+                          </h4>
+                          <span className="text-[10px] text-blue-400">
+                            {subtitle}
+                          </span>
                         </div>
                       </div>
                     );
@@ -519,9 +635,12 @@ const Topbar = () => {
                     <BsCartFill className="text-white text-base" />
                   </div>
                   <div>
-                    <h2 className="text-lg font-black text-gray-900 dark:text-white leading-tight">{t.cart.title}</h2>
+                    <h2 className="text-lg font-black text-gray-900 dark:text-white leading-tight">
+                      {t.cart.title}
+                    </h2>
                     <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                      {totalItemsCount} {totalItemsCount === 1 ? t.cart.item : t.cart.items}
+                      {totalItemsCount}{" "}
+                      {totalItemsCount === 1 ? t.cart.item : t.cart.items}
                     </span>
                   </div>
                 </div>
@@ -538,11 +657,22 @@ const Topbar = () => {
                 <div className="mt-4">
                   <div className="flex items-center justify-between mb-1.5">
                     <div className="flex items-center gap-1.5 text-[11px] font-medium">
-                      <FaTruck className={`text-xs ${shippingProgress >= 100 ? 'text-emerald-400' : 'text-slate-500'}`} />
-                      <span className={shippingProgress >= 100 ? 'text-emerald-400' : 'text-slate-500 dark:text-slate-400'}>
+                      <FaTruck
+                        className={`text-xs ${shippingProgress >= 100 ? "text-emerald-400" : "text-slate-500"}`}
+                      />
+                      <span
+                        className={
+                          shippingProgress >= 100
+                            ? "text-emerald-400"
+                            : "text-slate-500 dark:text-slate-400"
+                        }
+                      >
                         {shippingProgress >= 100
                           ? t.cart.freeShippingUnlocked
-                          : t.cart.freeShippingMore.replace('${amount}', `$${amountToFreeShipping.toLocaleString()}`)}
+                          : t.cart.freeShippingMore.replace(
+                              "${amount}",
+                              `$${amountToFreeShipping.toLocaleString()}`,
+                            )}
                       </span>
                     </div>
                   </div>
@@ -550,8 +680,8 @@ const Topbar = () => {
                     <div
                       className={`h-full rounded-full transition-all duration-700 ease-out ${
                         shippingProgress >= 100
-                          ? 'bg-gradient-to-r from-emerald-500 to-emerald-400'
-                          : 'bg-gradient-to-r from-blue-600 to-indigo-500'
+                          ? "bg-gradient-to-r from-emerald-500 to-emerald-400"
+                          : "bg-gradient-to-r from-blue-600 to-indigo-500"
                       }`}
                       style={{ width: `${shippingProgress}%` }}
                     />
@@ -567,12 +697,16 @@ const Topbar = () => {
                   <div className="w-24 h-24 rounded-3xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center mb-6">
                     <HiShoppingBag className="text-4xl text-slate-400" />
                   </div>
-                  <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{t.cart.emptyTitle}</h3>
-                  <p className="text-sm text-slate-500 mb-8 max-w-[240px]">{t.cart.emptySubtitle}</p>
+                  <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+                    {t.cart.emptyTitle}
+                  </h3>
+                  <p className="text-sm text-slate-500 mb-8 max-w-[240px]">
+                    {t.cart.emptySubtitle}
+                  </p>
                   <button
                     onClick={() => {
                       handleCloseCart();
-                      router.push('/packages');
+                      router.push("/packages");
                     }}
                     className="px-8 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-sm rounded-2xl transition-all shadow-lg shadow-blue-600/20 hover:shadow-blue-600/40 hover:scale-[1.02] active:scale-[0.98]"
                   >
@@ -683,20 +817,28 @@ const Topbar = () => {
                 <div className="space-y-2.5 text-xs mb-5">
                   <div className="flex justify-between text-slate-500 dark:text-slate-400">
                     <span>{t.cart.subtotal}</span>
-                    <span className="font-semibold text-slate-800 dark:text-slate-200">${subtotal.toLocaleString()}</span>
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">
+                      ${subtotal.toLocaleString()}
+                    </span>
                   </div>
                   {promoApplied && (
                     <div className="flex justify-between text-emerald-400">
                       <span>{t.cart.promoDiscount}</span>
-                      <span className="font-semibold">-${discount.toLocaleString()}</span>
+                      <span className="font-semibold">
+                        -${discount.toLocaleString()}
+                      </span>
                     </div>
                   )}
                   <div className="flex justify-between text-slate-500 dark:text-slate-400">
                     <span>{t.cart.taxesFees}</span>
-                    <span className="font-semibold text-slate-500 dark:text-slate-400">{t.cart.included}</span>
+                    <span className="font-semibold text-slate-500 dark:text-slate-400">
+                      {t.cart.included}
+                    </span>
                   </div>
                   <div className="flex justify-between items-center pt-3 border-t border-slate-200 dark:border-slate-800">
-                    <span className="text-sm font-black text-gray-900 dark:text-white">{t.cart.totalAmount}</span>
+                    <span className="text-sm font-black text-gray-900 dark:text-white">
+                      {t.cart.totalAmount}
+                    </span>
                     <span className="text-lg font-black bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent">
                       ${total.toLocaleString()}
                     </span>
@@ -709,12 +851,16 @@ const Topbar = () => {
                   className="w-full py-4 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-600 bg-[length:200%_100%] hover:bg-right text-white font-bold text-sm rounded-2xl shadow-lg shadow-blue-600/25 hover:shadow-blue-600/40 hover:scale-[1.01] active:scale-[0.99] transition-all duration-300 flex items-center justify-center gap-2.5"
                 >
                   <FaLock size={11} />
-                  <span>{t.cart.secureCheckout} (${total.toLocaleString()})</span>
+                  <span>
+                    {t.cart.secureCheckout} (${total.toLocaleString()})
+                  </span>
                 </button>
 
                 {/* Security Badge */}
                 <div className="flex items-center justify-center gap-4 mt-3 text-[10px] text-slate-500">
-                  <span className="flex items-center gap-1"><FaLock size={8} /> SSL Encrypted</span>
+                  <span className="flex items-center gap-1">
+                    <FaLock size={8} /> SSL Encrypted
+                  </span>
                   <span>•</span>
                   <span>30-Day Returns</span>
                   <span>•</span>

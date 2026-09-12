@@ -304,6 +304,9 @@ const BlogDetailPage: React.FC<BlogDetailPageProps> = ({ postId }) => {
                 <img
                   src={post.image}
                   alt={post.title}
+                  onError={(e) => {
+                    e.currentTarget.src = "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=compress&cs=tinysrgb&w=1200";
+                  }}
                   className="w-full h-full object-cover"
                 />
               </div>

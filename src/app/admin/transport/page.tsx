@@ -17,18 +17,30 @@ const API_BASE_URL =
   process.env.NEXT_PUBLIC_SERVER_API_URL || "http://localhost:5000/api/v1";
 
 interface Transport {
-  id?: string;
+  id?: string | number;
   _id?: string;
   vehicleCode: string;
   name: string;
   category: string;
+  subCategory?: string;
   type: string;
+  comfortLevel?: string;
   size: string;
   img: string;
   desc: string;
   seats: number;
+  hasAc?: boolean;
+  coachType?: string;
+  boatSize?: string;
+  speed?: string;
+  origin?: string;
+  destination?: string;
   transmission: string;
-  pricePerDay: number;
+  pricePerDay?: number;
+  numericPricePerDay?: number;
+  rating?: number;
+  reviewsCount?: number;
+  amenities?: any;
 }
 
 const emptyForm: Partial<Transport> = {
@@ -36,11 +48,11 @@ const emptyForm: Partial<Transport> = {
   name: "",
   category: "Car",
   type: "Normal",
-  size: "",
+  size: "Standard",
   img: "",
   desc: "",
-  seats: 0,
-  transmission: "",
+  seats: 4,
+  transmission: "Automatic",
   pricePerDay: 0,
 };
 
@@ -53,7 +65,7 @@ export default function TransportPage() {
   const [editing, setEditing] = useState<Transport | null>(null);
   const [form, setForm] = useState<Partial<Transport>>(emptyForm);
   const [saving, setSaving] = useState(false);
-  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [deleteId, setDeleteId] = useState<string | number | null>(null);
   const [deleting, setDeleting] = useState(false);
   const toast = useToast();
 
@@ -105,7 +117,10 @@ export default function TransportPage() {
 
   const openEdit = (t: Transport) => {
     setEditing(t);
-    setForm(t);
+    setForm({
+      ...t,
+      pricePerDay: Number((t as any).numericPricePerDay ?? t.pricePerDay ?? 0),
+    });
     setShowModal(true);
   };
 
@@ -125,7 +140,7 @@ export default function TransportPage() {
             ? (form as any).numericPricePerDay
             : form.pricePerDay,
         ) || 0;
-      const payload = {
+      const payload: any = {
         vehicleCode: form.vehicleCode?.trim() || "",
         name: form.name?.trim() || "",
         category: form.category || "Car",
@@ -137,6 +152,18 @@ export default function TransportPage() {
         transmission: form.transmission || "Automatic",
         numericPricePerDay: priceVal,
       };
+
+      if (form.subCategory !== undefined) payload.subCategory = form.subCategory;
+      if (form.comfortLevel !== undefined) payload.comfortLevel = form.comfortLevel;
+      if (form.hasAc !== undefined) payload.hasAc = form.hasAc;
+      if (form.coachType !== undefined) payload.coachType = form.coachType;
+      if (form.boatSize !== undefined) payload.boatSize = form.boatSize;
+      if (form.speed !== undefined) payload.speed = form.speed;
+      if (form.origin !== undefined) payload.origin = form.origin;
+      if (form.destination !== undefined) payload.destination = form.destination;
+      if (form.amenities !== undefined) payload.amenities = form.amenities;
+      if (form.rating !== undefined) payload.rating = Number(form.rating);
+      if (form.reviewsCount !== undefined) payload.reviewsCount = Number(form.reviewsCount);
 
       const res = await fetch(url, {
         method,
@@ -317,7 +344,7 @@ export default function TransportPage() {
                         {t.seats}
                       </td>
                       <td className="px-4 py-3 text-sm text-slate-900 dark:text-white font-bold">
-                        ${t.pricePerDay}
+                        ${Number((t as any).numericPricePerDay ?? t.pricePerDay ?? 0)}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-end gap-2">
@@ -403,9 +430,13 @@ export default function TransportPage() {
                     }
                     className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:outline-none focus:border-blue-600"
                   >
-                    <option>Car</option>
-                    <option>Microbus</option>
-                    <option>SUV</option>
+                    <option value="Flight">Flight</option>
+                    <option value="Train">Train</option>
+                    <option value="Bus">Bus</option>
+                    <option value="Car">Car</option>
+                    <option value="Boat">Boat</option>
+                    <option value="Microbus">Microbus</option>
+                    <option value="SUV">SUV</option>
                   </select>
                 </div>
                 <div>
@@ -482,6 +513,7 @@ export default function TransportPage() {
                 value={form.img || ""}
                 onChange={(url) => setForm({ ...form, img: url })}
                 label="Image"
+                folder="terravo/transports"
               />
               <div>
                 <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1.5">

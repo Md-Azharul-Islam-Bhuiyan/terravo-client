@@ -79,14 +79,41 @@ export const Api = {
     return fetchApi<any[]>(`/packages${queryString}`);
   },
   getPackageById: (id: number | string) => fetchApi<any>(`/packages/${id}`),
-  getTransports: (params?: { category?: string; search?: string }) => {
+  getTransports: (params?: {
+    category?: string;
+    subCategory?: string;
+    hasAc?: boolean | string;
+    comfortLevel?: string;
+    coachType?: string;
+    boatSize?: string;
+    seats?: number | string;
+    minPrice?: number | string;
+    maxPrice?: number | string;
+    search?: string;
+    origin?: string;
+    destination?: string;
+  }) => {
     const query = new URLSearchParams();
-    if (params?.category && params.category !== "All")
-      query.append("category", params.category);
+    if (params?.category && params.category !== "All") query.append("category", params.category);
+    if (params?.subCategory && params.subCategory !== "All") query.append("subCategory", params.subCategory);
+    if (params?.hasAc !== undefined && params.hasAc !== "") query.append("hasAc", String(params.hasAc));
+    if (params?.comfortLevel && params.comfortLevel !== "All") query.append("comfortLevel", params.comfortLevel);
+    if (params?.coachType && params.coachType !== "All") query.append("coachType", params.coachType);
+    if (params?.boatSize && params.boatSize !== "All") query.append("boatSize", params.boatSize);
+    if (params?.seats) query.append("seats", String(params.seats));
+    if (params?.minPrice) query.append("minPrice", String(params.minPrice));
+    if (params?.maxPrice) query.append("maxPrice", String(params.maxPrice));
+    if (params?.origin) query.append("origin", params.origin);
+    if (params?.destination) query.append("destination", params.destination);
     if (params?.search) query.append("search", params.search);
     const queryString = query.toString() ? `?${query.toString()}` : "";
     return fetchApi<any[]>(`/transports${queryString}`);
   },
+  getTransportRecommendation: (criteria: any) =>
+    fetchApi<any>("/transports/recommend", {
+      method: "POST",
+      body: JSON.stringify(criteria),
+    }),
   getTransportById: (id: number | string) =>
     fetchApi<any>(`/transports/${id}`),
   getProducts: (params?: { category?: string; search?: string }) => {

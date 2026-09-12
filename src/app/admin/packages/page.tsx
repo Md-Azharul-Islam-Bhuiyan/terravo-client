@@ -535,6 +535,7 @@ export default function PackagesPage() {
                 value={form.imgUrl || ""}
                 onChange={(url) => setForm({ ...form, imgUrl: url })}
                 label="Image"
+                folder="terravo/packages"
               />
               <div className="flex items-center gap-6">
                 <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">

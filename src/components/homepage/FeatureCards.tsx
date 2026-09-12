@@ -53,14 +53,14 @@ const FeatureCards: React.FC<FeatureCardsProps> = ({ data }) => {
     <div id="slider" className="flex gap-6 py-4 px-2 overflow-x-auto scroll-smooth no-scrollbar">
       {data.map((item, index) => {
         const numId = typeof item.id === 'number' ? item.id : parseInt(String(item.id || item.No || index + 1)) || (index + 1);
-        const detailHref = `/transport/${item.id || item.No || index + 1}`;
+        const detailHref = `/transport/${item.id || item.vehicleCode || item.No || index + 1}`;
         const dailyPrice = item.numericPricePerDay || parseInt(String(item.pricePerDay || '').replace(/[^0-9]/g, '')) || 75;
 
         return (
           <Link
             key={index}
             href={detailHref}
-            className="group min-w-[270px] sm:min-w-[340px] max-w-[340px] bg-slate-100 dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200/80 dark:border-slate-800/80 hover:border-blue-500/50 shadow-xl hover:shadow-2xl hover:shadow-blue-500/10 transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between flex-shrink-0"
+            className="group min-w-[270px] sm:min-w-[340px] max-w-[340px] bg-slate-100 dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200/80 dark:border-slate-800/80 hover:border-blue-500/50 shadow-xl hover:shadow-2xl hover:shadow-blue-500/15 transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between flex-shrink-0 premium-card"
           >
             {/* Vehicle Image Showcase */}
             <div className="relative h-[210px] w-full overflow-hidden bg-white dark:bg-slate-950">
@@ -73,10 +73,10 @@ const FeatureCards: React.FC<FeatureCardsProps> = ({ data }) => {
               
               {/* Category & Type Badges */}
               <div className="absolute top-4 left-4 flex items-center gap-1.5 flex-wrap">
-                <span className="bg-blue-600 text-white font-extrabold text-[10px] px-2.5 py-1 rounded-full uppercase tracking-wider shadow-md">
+                <span className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-extrabold text-[10px] px-2.5 py-1 rounded-full uppercase tracking-wider shadow-md shadow-blue-500/20">
                   {item.category}
                 </span>
-                <span className="bg-purple-600/90 backdrop-blur-md text-white font-extrabold text-[10px] px-2.5 py-1 rounded-full uppercase tracking-wider shadow-md">
+                <span className="bg-gradient-to-r from-indigo-600 to-purple-600 backdrop-blur-md text-white font-extrabold text-[10px] px-2.5 py-1 rounded-full uppercase tracking-wider shadow-md shadow-indigo-500/20">
                   {item.type}
                 </span>
               </div>
@@ -160,7 +160,7 @@ const FeatureCards: React.FC<FeatureCardsProps> = ({ data }) => {
                     e.stopPropagation();
                     handleRent(item, numId);
                   }}
-                  className="flex items-center gap-1.5 px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/30 hover:scale-105 active:scale-95 transition-all"
+                  className="flex items-center gap-1.5 px-4 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/25 hover:shadow-blue-600/40 hover:scale-105 active:scale-95 transition-all"
                 >
                   <span>{t.transportPage.rentVehicle}</span>
                   <FaArrowRight size={10} />

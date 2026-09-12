@@ -8,9 +8,10 @@ interface ImageUploaderProps {
   value: string;
   onChange: (url: string) => void;
   label?: string;
+  folder?: string;
 }
 
-export default function ImageUploader({ value, onChange, label = 'Upload Image' }: ImageUploaderProps) {
+export default function ImageUploader({ value, onChange, label = 'Upload Image', folder }: ImageUploaderProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [preview, setPreview] = useState(value);
   const [error, setError] = useState('');
@@ -37,11 +38,11 @@ export default function ImageUploader({ value, onChange, label = 'Upload Image' 
     setPreview(localPreview);
 
     try {
-      const url = await uploadToCloudinary(file);
+      const url = await uploadToCloudinary(file, folder);
       onChange(url);
       setPreview(url);
-    } catch {
-      setError('Upload failed. Please try again.');
+    } catch (err: any) {
+      setError(err?.message || 'Upload failed. Please try again.');
       setPreview(value);
     } finally {
       setIsUploading(false);

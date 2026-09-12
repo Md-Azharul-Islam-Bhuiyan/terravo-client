@@ -163,9 +163,9 @@ const BlogPage = () => {
         {/* Atmospheric Hero Header Banner */}
         <section className="relative pt-16 pb-20 px-4 overflow-hidden border-b border-slate-200/70 dark:border-slate-800/70">
           {/* Ambient Glowing Orbs */}
-          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[650px] h-[300px] bg-gradient-to-r from-blue-600/15 via-indigo-600/15 to-purple-600/15 blur-[120px] rounded-full pointer-events-none" />
-          <div className="absolute -top-10 -left-10 w-72 h-72 bg-blue-500/10 blur-[80px] rounded-full pointer-events-none" />
-          <div className="absolute bottom-0 -right-10 w-80 h-80 bg-purple-500/10 blur-[90px] rounded-full pointer-events-none" />
+          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[650px] h-[300px] bg-gradient-to-r from-blue-600/15 via-indigo-600/15 to-purple-600/15 blur-[120px] rounded-full pointer-events-none animate-pulse-glow" />
+          <div className="absolute -top-10 -left-10 w-72 h-72 bg-blue-500/10 blur-[80px] rounded-full pointer-events-none animate-float" />
+          <div className="absolute bottom-0 -right-10 w-80 h-80 bg-purple-500/10 blur-[90px] rounded-full pointer-events-none animate-float-delayed" />
 
           {/* Topographic grid lines */}
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none" />
@@ -358,15 +358,18 @@ const BlogPage = () => {
             <>
               {/* Featured Top Article (When viewing All and no search filter) */}
               {activeCategory === "All" && !searchTerm && filteredPosts.length > 0 && (
-                <div className="group bg-slate-100 dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 hover:border-blue-500/50 shadow-2xl transition-all duration-500 mb-16 grid lg:grid-cols-2 gap-0">
+                <div className="group bg-slate-100 dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 hover:border-blue-500/50 shadow-2xl hover:shadow-blue-500/10 transition-all duration-500 mb-16 grid lg:grid-cols-2 gap-0 hover:-translate-y-1">
                   <div className="relative h-[300px] lg:h-auto overflow-hidden">
                     <img
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                       src={filteredPosts[0].image}
                       alt={filteredPosts[0].title}
+                      onError={(e) => {
+                        e.currentTarget.src = "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=compress&cs=tinysrgb&w=1200";
+                      }}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-slate-100 dark:from-slate-900 via-transparent to-transparent opacity-80"></div>
-                    <div className="absolute top-6 left-6 bg-blue-600 text-white text-xs font-black px-4 py-1.5 rounded-full uppercase tracking-wider shadow-lg">
+                    <div className="absolute top-6 left-6 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs font-black px-4 py-1.5 rounded-full uppercase tracking-wider shadow-lg shadow-blue-500/25">
                       {filteredPosts[0].category}
                     </div>
                   </div>
@@ -374,7 +377,12 @@ const BlogPage = () => {
                   <div className="p-8 lg:p-12 flex flex-col justify-between">
                     <div>
                       <div className="flex items-center gap-3 text-slate-500 text-xs font-semibold mb-4">
-                        <span>{filteredPosts[0].author}</span>
+                        <div className="flex items-center gap-2">
+                          <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-[10px] font-bold text-white shadow-sm ring-2 ring-blue-500/30">
+                            {filteredPosts[0].author ? filteredPosts[0].author.charAt(0) : "T"}
+                          </div>
+                          <span className="text-slate-800 dark:text-slate-200">{filteredPosts[0].author}</span>
+                        </div>
                         <span>•</span>
                         <span className="flex items-center gap-1">
                           <FaCalendarAlt className="text-slate-500 dark:text-slate-400" />
@@ -397,7 +405,7 @@ const BlogPage = () => {
 
                     <Link
                       href={`/blog/${filteredPosts[0].id}`}
-                      className="w-fit flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/30 transition-all hover:scale-105 active:scale-95"
+                      className="w-fit flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/30 transition-all hover:scale-105 active:scale-95"
                     >
                       <span>{t.blogPage.readFeatured}</span>
                       <BsArrowRightShort size={20} />
@@ -411,7 +419,7 @@ const BlogPage = () => {
                 {(activeCategory === "All" && !searchTerm ? filteredPosts.slice(1) : filteredPosts).map((post) => (
                   <article
                     key={post.id}
-                    className="group bg-slate-100 dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 hover:border-blue-500/50 shadow-xl hover:shadow-2xl hover:shadow-blue-500/10 transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between"
+                    className="group bg-slate-100 dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 hover:border-blue-500/50 shadow-xl hover:shadow-2xl hover:shadow-blue-500/15 transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between premium-card"
                   >
                     {/* Image Container */}
                     <div className="relative h-[220px] w-full overflow-hidden">
@@ -419,10 +427,13 @@ const BlogPage = () => {
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                         src={post.image}
                         alt={post.title}
+                        onError={(e) => {
+                          e.currentTarget.src = "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=compress&cs=tinysrgb&w=1200";
+                        }}
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-slate-100 dark:from-slate-900 via-transparent to-transparent opacity-80"></div>
 
-                      <div className="absolute top-4 left-4 bg-blue-600/90 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                      <div className="absolute top-4 left-4 bg-gradient-to-r from-blue-600 to-indigo-600 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-md shadow-blue-500/20">
                         {post.category}
                       </div>
                     </div>
@@ -454,9 +465,14 @@ const BlogPage = () => {
                       </div>
 
                       <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                          By {post.author}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-600 flex items-center justify-center text-[10px] font-bold text-white shadow-sm ring-2 ring-blue-500/20">
+                            {post.author ? post.author.charAt(0) : "T"}
+                          </div>
+                          <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                            {post.author}
+                          </span>
+                        </div>
 
                         <Link
                           href={`/blog/${post.id}`}

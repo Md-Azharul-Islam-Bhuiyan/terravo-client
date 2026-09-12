@@ -312,9 +312,9 @@ const ShopPage = () => {
         {/* Atmospheric Hero Header Banner */}
         <section className="relative pt-16 pb-20 px-4 overflow-hidden border-b border-slate-200/70 dark:border-slate-800/70">
           {/* Ambient Glowing Orbs */}
-          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[650px] h-[300px] bg-gradient-to-r from-blue-600/15 via-indigo-600/15 to-purple-600/15 blur-[120px] rounded-full pointer-events-none" />
-          <div className="absolute -top-10 -left-10 w-72 h-72 bg-blue-500/10 blur-[80px] rounded-full pointer-events-none" />
-          <div className="absolute bottom-0 -right-10 w-80 h-80 bg-purple-500/10 blur-[90px] rounded-full pointer-events-none" />
+          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[650px] h-[300px] bg-gradient-to-r from-blue-600/15 via-indigo-600/15 to-purple-600/15 blur-[120px] rounded-full pointer-events-none animate-pulse-glow" />
+          <div className="absolute -top-10 -left-10 w-72 h-72 bg-blue-500/10 blur-[80px] rounded-full pointer-events-none animate-float" />
+          <div className="absolute bottom-0 -right-10 w-80 h-80 bg-purple-500/10 blur-[90px] rounded-full pointer-events-none animate-float-delayed" />
 
           {/* Topographic grid lines */}
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none" />
@@ -800,7 +800,7 @@ const ShopPage = () => {
                     <Link
                       key={product.id}
                       href={`/shop/${product.id}`}
-                      className="group bg-slate-100 dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 hover:border-blue-500/50 shadow-xl hover:shadow-2xl hover:shadow-blue-500/10 transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between"
+                      className="group bg-slate-100 dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 hover:border-blue-500/50 shadow-xl hover:shadow-2xl hover:shadow-blue-500/15 transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between premium-card"
                     >
                       {/* Image Container */}
                       <div className="relative h-[220px] w-full overflow-hidden bg-white dark:bg-slate-950">
@@ -838,7 +838,7 @@ const ShopPage = () => {
                         </button>
 
                         {product.badge && (
-                          <span className="absolute top-4 right-4 bg-gradient-to-r from-rose-500 to-amber-500 text-white font-black text-xs px-3 py-1.5 rounded-full shadow-lg">
+                          <span className="absolute top-4 right-4 bg-gradient-to-r from-rose-500 via-amber-500 to-orange-500 text-white font-black text-xs px-3 py-1.5 rounded-full shadow-lg shadow-rose-500/20">
                             {product.badge}
                           </span>
                         )}
@@ -881,7 +881,7 @@ const ShopPage = () => {
                               e.stopPropagation();
                               handleAddToCart(product);
                             }}
-                            className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/30 hover:scale-105 active:scale-95 transition-all"
+                            className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/25 hover:shadow-blue-600/40 hover:scale-105 active:scale-95 transition-all"
                           >
                             <FaShoppingCart size={12} />
                             <span>{t.shopPage.addToCart}</span>
