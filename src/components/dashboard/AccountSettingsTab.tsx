@@ -3,6 +3,16 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/lib/context/AuthContext';
 import { Api } from '@/lib/api/apiClient';
+import { PhoneInputWithCountry } from '@/components/common/PhoneInputWithCountry';
+import { CountrySelectDropdown } from '@/components/common/CountrySelectDropdown';
+import {
+  Country,
+  findCountryByName,
+  findCountryByCode,
+  parsePhoneWithCountry,
+  validatePhoneNumberByCountry,
+  detectUserCountry,
+} from '@/lib/data/countries';
 import {
   User, Mail, Phone, Globe, Lock, Eye, EyeOff,
   CheckCircle2, AlertCircle, Loader2, Sparkles,
@@ -62,12 +72,30 @@ export const AccountSettingsTab: React.FC<AccountSettingsTabProps> = ({
 }) => {
   const { updateUser } = useAuth();
 
+  // Helper to determine initial country code
+  const getInitialCountryCode = (userObj: any): string => {
+    if (userObj?.country) {
+      const match = findCountryByName(userObj.country) || findCountryByCode(userObj.country);
+      if (match) return match.code;
+    }
+    if (userObj?.phone) {
+      const parsed = parsePhoneWithCountry(userObj.phone);
+      if (parsed.country) return parsed.country.code;
+    }
+    return 'US';
+  };
+
   // Profile form state
   const [name, setName] = useState(user?.name || '');
   const [phone, setPhone] = useState(user?.phone || '');
   const [country, setCountry] = useState(user?.country || '');
+  const [countryCode, setCountryCode] = useState<string>(() => getInitialCountryCode(user));
   const [avatar, setAvatar] = useState(user?.avatar || '');
   const [showCustomAvatarUrl, setShowCustomAvatarUrl] = useState(false);
+
+  // Dropdown open states for z-index management
+  const [isPhoneOpen, setIsPhoneOpen] = useState(false);
+  const [isCountryOpen, setIsCountryOpen] = useState(false);
 
   // Profile action state
   const [profileLoading, setProfileLoading] = useState(false);
@@ -94,6 +122,22 @@ export const AccountSettingsTab: React.FC<AccountSettingsTabProps> = ({
       setPhone(user.phone || '');
       setCountry(user.country || '');
       setAvatar(user.avatar || '');
+      setCountryCode(getInitialCountryCode(user));
+    }
+  }, [user]);
+
+  // Auto-detect country code via IP address if user has neither country nor phone set
+  useEffect(() => {
+    if (!user?.country && !user?.phone) {
+      let isMounted = true;
+      detectUserCountry().then((detected) => {
+        if (isMounted && detected) {
+          setCountryCode(detected.code);
+        }
+      });
+      return () => {
+        isMounted = false;
+      };
     }
   }, [user]);
 
@@ -108,11 +152,27 @@ export const AccountSettingsTab: React.FC<AccountSettingsTabProps> = ({
       return;
     }
 
+    // Validate phone number according to country code if entered
+    const trimmedPhone = phone.trim();
+    const parsedPhone = parsePhoneWithCountry(trimmedPhone);
+    let cleanedPhone: string | null = null;
+
+    if (parsedPhone.nationalNumber.trim()) {
+      const val = validatePhoneNumberByCountry(trimmedPhone, countryCode);
+      if (!val.isValid) {
+        setProfileError(
+          val.error || 'Please enter a valid phone number for the selected country.',
+        );
+        return;
+      }
+      cleanedPhone = val.formatted || trimmedPhone;
+    }
+
     setProfileLoading(true);
     try {
       const updated = await Api.updateProfile({
         name: name.trim(),
-        phone: phone.trim() || null,
+        phone: cleanedPhone,
         country: country.trim() || null,
         avatar: avatar.trim() || null,
       });
@@ -142,6 +202,7 @@ export const AccountSettingsTab: React.FC<AccountSettingsTabProps> = ({
     setPhone(user?.phone || '');
     setCountry(user?.country || '');
     setAvatar(user?.avatar || '');
+    setCountryCode(getInitialCountryCode(user));
     setProfileError(null);
     setProfileSuccess(null);
   };
@@ -188,11 +249,18 @@ export const AccountSettingsTab: React.FC<AccountSettingsTabProps> = ({
     }
   };
 
+  const userPhone = user?.phone?.trim() || '';
+  const parsedCurrentPhone = parsePhoneWithCountry(phone);
+  const hasPhoneEntered = Boolean(parsedCurrentPhone.nationalNumber.trim());
+  const isPhoneChanged = userPhone
+    ? phone.trim() !== userPhone
+    : hasPhoneEntered;
+
   const hasProfileChanges =
-    name !== (user?.name || '') ||
-    phone !== (user?.phone || '') ||
-    country !== (user?.country || '') ||
-    avatar !== (user?.avatar || '');
+    name.trim() !== (user?.name || '').trim() ||
+    isPhoneChanged ||
+    country.trim() !== (user?.country || '').trim() ||
+    avatar.trim() !== (user?.avatar || '').trim();
 
   return (
     <div className="space-y-8 animate-fadeIn">
@@ -216,7 +284,7 @@ export const AccountSettingsTab: React.FC<AccountSettingsTabProps> = ({
         {/* ─── Left Column (2 Cols): Profile & Security Forms ─── */}
         <div className="lg:col-span-2 space-y-8">
           {/* Card 1: Personal Profile */}
-          <div className="bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 sm:p-8 shadow-sm backdrop-blur-sm">
+          <div className={`bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 sm:p-8 shadow-sm backdrop-blur-sm relative ${isPhoneOpen || isCountryOpen ? 'z-30' : 'z-10'}`}>
             <div className="flex items-center justify-between pb-5 mb-6 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-2xl bg-blue-500/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">
@@ -401,41 +469,41 @@ export const AccountSettingsTab: React.FC<AccountSettingsTabProps> = ({
                 </div>
 
                 {/* Phone Number */}
-                <div className="space-y-1.5">
+                <div className={`space-y-1.5 relative ${isPhoneOpen ? 'z-50' : 'z-20'}`}>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                     Phone Number
                   </label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                      <Phone size={16} />
-                    </div>
-                    <input
-                      type="tel"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+1 (555) 234-5678"
-                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-                    />
-                  </div>
+                  <PhoneInputWithCountry
+                    value={phone}
+                    defaultCountryCode={countryCode}
+                    heightClassName="h-12"
+                    direction="auto"
+                    onDropdownToggle={setIsPhoneOpen}
+                    onChange={(newVal) => setPhone(newVal)}
+                    onCountryChange={(c) => {
+                      setCountryCode(c.code);
+                      if (!country) setCountry(c.name);
+                    }}
+                  />
                 </div>
 
                 {/* Country / Region */}
-                <div className="space-y-1.5">
+                <div className={`space-y-1.5 relative ${isCountryOpen ? 'z-50' : 'z-10'}`}>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                     Country / Region
                   </label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                      <Globe size={16} />
-                    </div>
-                    <input
-                      type="text"
-                      value={country}
-                      onChange={(e) => setCountry(e.target.value)}
-                      placeholder="e.g. United States, Switzerland"
-                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-                    />
-                  </div>
+                  <CountrySelectDropdown
+                    value={country}
+                    placeholder="Select country"
+                    heightClassName="h-12"
+                    direction="auto"
+                    align="right"
+                    onDropdownToggle={setIsCountryOpen}
+                    onChange={(c) => {
+                      setCountry(c.name);
+                      setCountryCode(c.code);
+                    }}
+                  />
                 </div>
               </div>
 

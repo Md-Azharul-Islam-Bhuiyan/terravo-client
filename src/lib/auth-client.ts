@@ -6,6 +6,9 @@ const serverUrl = API_BASE_URL.replace("/api/v1", "");
 
 export const authClient = createAuthClient({
   baseURL: serverUrl,
+  fetchOptions: {
+    credentials: "include",
+  },
 });
 
 export const { signIn, signOut, useSession } = authClient;
