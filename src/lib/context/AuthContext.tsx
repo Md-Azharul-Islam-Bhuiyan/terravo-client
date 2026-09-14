@@ -79,6 +79,64 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Load user from localStorage or Better Auth session on mount
   useEffect(() => {
     const syncSession = async () => {
+      // 1. Check if token was passed via URL query params (from OAuth redirect)
+      let incomingToken: string | null = null;
+      if (typeof window !== "undefined") {
+        const searchParams = new URLSearchParams(window.location.search);
+        const urlToken = searchParams.get("token") || searchParams.get("session_token");
+        if (urlToken) {
+          incomingToken = urlToken;
+          // Clean token from URL query params
+          searchParams.delete("token");
+          searchParams.delete("session_token");
+          const cleanQuery = searchParams.toString()
+            ? `?${searchParams.toString()}`
+            : "";
+          window.history.replaceState(
+            {},
+            document.title,
+            window.location.pathname + cleanQuery + window.location.hash
+          );
+        }
+      }
+
+      // If we have an incoming token from OAuth redirect:
+      if (incomingToken) {
+        localStorage.setItem("terravo_token", incomingToken);
+        setToken(incomingToken);
+
+        // Fetch user profile with this token
+        try {
+          const userRes = await fetch(`${API_BASE_URL}/auth/me`, {
+            headers: {
+              Authorization: `Bearer ${incomingToken}`,
+            },
+          });
+          if (userRes.ok) {
+            const resJson = await userRes.json();
+            const u = resJson.data;
+            if (u) {
+              const activeUser: User = {
+                id: u.id,
+                name: u.name,
+                email: u.email,
+                avatar: u.avatar || u.image,
+                role: u.role || "USER",
+                phone: u.phone,
+                country: u.country,
+                createdAt: u.createdAt,
+              };
+              setUser(activeUser);
+              localStorage.setItem("terravo_user", JSON.stringify(activeUser));
+              setIsLoading(false);
+              return;
+            }
+          }
+        } catch (err) {
+          console.warn("Failed to fetch user profile with OAuth token:", err);
+        }
+      }
+
       const storedToken =
         localStorage.getItem("terravo_token") ||
         localStorage.getItem("travello_token");
