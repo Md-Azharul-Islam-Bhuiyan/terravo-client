@@ -133,7 +133,7 @@ const Topbar = () => {
           to { opacity: 1; transform: scale(1); }
         }
       `}</style>
-      <div className="topbar bg-white dark:bg-slate-950 border-b border-slate-200/60 dark:border-slate-800/60 py-2.5 px-4 text-xs font-medium text-slate-500 dark:text-slate-400 relative z-[60]">
+      <div className="topbar bg-white dark:bg-slate-950 border-b border-slate-200/60 dark:border-slate-800/60 py-2 px-4 text-xs font-medium text-slate-500 dark:text-slate-400 relative z-[60]">
         <div className="max-w-[1440px] mx-auto flex items-center justify-between">
           {/* Left: Contact Info */}
           <div className="flex items-center gap-6">
