@@ -154,7 +154,7 @@ const Topbar = () => {
           </div>
 
           {/* Right: Currency, Language, Account, Cart */}
-          <div className="flex items-center gap-4 sm:gap-6">
+          <div className="flex items-center gap-2 sm:gap-2.5">
             {/* Currency Selector */}
             <div className="relative hidden md:block">
               <button
@@ -165,7 +165,7 @@ const Topbar = () => {
                   setIsLanguageOpen(false);
                   setIsAccountOpen(false);
                 }}
-                className="flex items-center gap-1.5 hover:text-gray-900 dark:hover:text-white transition-colors py-1 px-2.5 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold"
+                className="flex items-center gap-1.5 hover:text-gray-900 dark:hover:text-white transition-colors py-1 px-2.5 rounded-lg bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-xs font-semibold"
               >
                 <span className="text-[10px] text-slate-500 font-bold uppercase">
                   {t.topbar.currency}
@@ -242,7 +242,7 @@ const Topbar = () => {
                   setIsCurrencyOpen(false);
                   setIsAccountOpen(false);
                 }}
-                className="flex items-center gap-1.5 hover:text-gray-900 dark:hover:text-white transition-colors py-1 px-2.5 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold"
+                className="flex items-center gap-1.5 hover:text-gray-900 dark:hover:text-white transition-colors py-1 px-2.5 rounded-lg bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-xs font-semibold"
               >
                 <FaGlobe className="text-blue-500 text-[11px]" />
                 <span className="text-gray-900 dark:text-white">
@@ -312,15 +312,18 @@ const Topbar = () => {
                   setIsCurrencyOpen(false);
                   setIsLanguageOpen(false);
                 }}
-                className={`flex items-center gap-1.5 transition-all duration-200 py-1 px-2.5 rounded-xl border ${isAccountOpen ? "text-gray-900 dark:text-white bg-slate-100/80 dark:bg-white/[0.06] border-slate-200/60 dark:border-white/[0.08]" : "hover:text-gray-900 dark:hover:text-white border-transparent hover:bg-slate-100/60 dark:hover:bg-white/[0.04] hover:border-slate-200/40 dark:hover:border-white/[0.06]"}`}
+                className={`flex items-center gap-1.5 hover:text-gray-900 dark:hover:text-white transition-colors py-1 px-2.5 rounded-lg bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-xs font-semibold ${isAccountOpen ? "border-blue-500/50" : ""}`}
               >
                 <BiUserCircle
-                  size={18}
-                  className={`transition-colors duration-200 ${isAccountOpen ? "text-blue-500" : "text-blue-400"}`}
+                  size={15}
+                  className="text-blue-500"
                 />
-                <span className="hidden sm:inline font-semibold">
+                <span className="hidden sm:inline text-gray-900 dark:text-white">
                   {t.topbar.account}
                 </span>
+                <HiChevronDown
+                  className={`text-slate-400 text-xs transition-transform duration-200 ${isAccountOpen ? "rotate-180" : ""}`}
+                />
               </button>
 
               {/* Account Dropdown Menu */}
@@ -473,17 +476,17 @@ const Topbar = () => {
             {/* Cart Button */}
             <button
               onClick={openCart}
-              className="relative flex items-center px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-all text-slate-700 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white group"
+              className="relative flex items-center gap-1.5 hover:text-gray-900 dark:hover:text-white transition-colors py-1 px-2.5 rounded-lg bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-xs font-semibold group"
             >
               <BsCartFill
-                size={10}
-                className="text-blue-400 group-hover:scale-110 transition-transform"
+                size={11}
+                className="text-blue-500 group-hover:scale-110 transition-transform"
               />
-              <span className="hidden sm:inline text-xs font-bold ml-1.5">
+              <span className="hidden sm:inline text-gray-900 dark:text-white">
                 {t.topbar.cart}
               </span>
               {totalItemsCount > 0 && (
-                <span className="ml-1.5 bg-rose-500 text-white font-black text-[10px] px-1.5 py-0.5 rounded-full animate-pulse">
+                <span className="ml-0.5 bg-rose-500 text-white font-black text-[9px] px-1.5 py-0.5 rounded-full leading-none animate-pulse">
                   {totalItemsCount}
                 </span>
               )}
