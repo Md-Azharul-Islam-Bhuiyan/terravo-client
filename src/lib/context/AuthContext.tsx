@@ -9,6 +9,7 @@ import React, {
 } from "react";
 
 import { authClient } from "@/lib/auth-client";
+import { useToast } from "@/lib/context/ToastContext";
 
 interface User {
   id: string;
@@ -49,6 +50,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const toast = useToast();
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -128,6 +130,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               };
               setUser(activeUser);
               localStorage.setItem("terravo_user", JSON.stringify(activeUser));
+              toast.success(
+                "Signed in successfully",
+                `Welcome back, ${activeUser.name || 'Traveler'}!`
+              );
               setIsLoading(false);
               return;
             }
@@ -205,6 +211,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.setItem("terravo_token", authToken);
       localStorage.setItem("terravo_user", JSON.stringify(userData));
 
+      toast.success(
+        "Signed in successfully",
+        `Welcome back, ${userData.name || 'Traveler'}!`
+      );
+
       setIsAuthModalOpen(false);
       if (authSuccessCallback) {
         const cb = authSuccessCallback;
@@ -238,6 +249,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { success: false, error: data.message || "Registration failed" };
       }
 
+      toast.success(
+        "Account created successfully",
+        "Please check your email to verify your account."
+      );
+
       // Registration successful — no token yet, user must verify email first
       return { success: true };
     } catch {
@@ -270,6 +286,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem("terravo_wishlist_items");
     localStorage.removeItem("travello_wishlist_keys");
     localStorage.removeItem("travello_wishlist_items");
+    toast.info("Signed out", "You have been safely signed out.");
   };
 
   return (

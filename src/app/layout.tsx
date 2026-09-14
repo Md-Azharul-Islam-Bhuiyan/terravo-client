@@ -65,19 +65,19 @@ export default function RootLayout({
       <body suppressHydrationWarning>
         <SkipToContent />
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-          <AuthProvider>
-            <AuthModal />
-            <LanguageProvider>
-              <CartProvider>
-                <WishlistProvider>
-                  <ToastProvider>
+          <ToastProvider>
+            <AuthProvider>
+              <AuthModal />
+              <LanguageProvider>
+                <CartProvider>
+                  <WishlistProvider>
                     {children}
-                    <ToastContainer />
-                  </ToastProvider>
-                </WishlistProvider>
-              </CartProvider>
-            </LanguageProvider>
-          </AuthProvider>
+                  </WishlistProvider>
+                </CartProvider>
+              </LanguageProvider>
+            </AuthProvider>
+            <ToastContainer />
+          </ToastProvider>
         </ThemeProvider>
       </body>
     </html>

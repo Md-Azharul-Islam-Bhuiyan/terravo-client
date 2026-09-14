@@ -8,15 +8,16 @@ export interface ToastItem {
   id: string;
   type: ToastType;
   message: string;
+  description?: string;
   duration?: number;
 }
 
 interface ToastContextType {
   toasts: ToastItem[];
-  success: (message: string) => void;
-  error: (message: string) => void;
-  info: (message: string) => void;
-  warning: (message: string) => void;
+  success: (message: string, description?: string, duration?: number) => void;
+  error: (message: string, description?: string, duration?: number) => void;
+  info: (message: string, description?: string, duration?: number) => void;
+  warning: (message: string, description?: string, duration?: number) => void;
   dismiss: (id: string) => void;
 }
 
@@ -26,25 +27,41 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const counterRef = useRef(0);
 
-  const addToast = useCallback((type: ToastType, message: string, duration = 4000) => {
-    const id = `toast-${++counterRef.current}-${Date.now()}`;
-    const toast: ToastItem = { id, type, message, duration };
-    setToasts((prev) => [...prev, toast]);
+  const addToast = useCallback(
+    (type: ToastType, message: string, description?: string, duration = 4000) => {
+      const id = `toast-${++counterRef.current}-${Date.now()}`;
+      const toast: ToastItem = { id, type, message, description, duration };
+      // Limit to 4 visible toasts at a time
+      setToasts((prev) => [...prev.slice(-3), toast]);
 
-    // Auto-dismiss
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, duration);
-  }, []);
+      // Auto-dismiss
+      setTimeout(() => {
+        setToasts((prev) => prev.filter((t) => t.id !== id));
+      }, duration);
+    },
+    [],
+  );
 
   const dismiss = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const success = useCallback((msg: string) => addToast('success', msg), [addToast]);
-  const error = useCallback((msg: string) => addToast('error', msg), [addToast]);
-  const info = useCallback((msg: string) => addToast('info', msg), [addToast]);
-  const warning = useCallback((msg: string) => addToast('warning', msg), [addToast]);
+  const success = useCallback(
+    (msg: string, desc?: string, dur?: number) => addToast('success', msg, desc, dur),
+    [addToast],
+  );
+  const error = useCallback(
+    (msg: string, desc?: string, dur?: number) => addToast('error', msg, desc, dur),
+    [addToast],
+  );
+  const info = useCallback(
+    (msg: string, desc?: string, dur?: number) => addToast('info', msg, desc, dur),
+    [addToast],
+  );
+  const warning = useCallback(
+    (msg: string, desc?: string, dur?: number) => addToast('warning', msg, desc, dur),
+    [addToast],
+  );
 
   return (
     <ToastContext.Provider value={{ toasts, success, error, info, warning, dismiss }}>
@@ -56,7 +73,14 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 export function useToast() {
   const context = useContext(ToastContext);
   if (!context) {
-    throw new Error('useToast must be used within a ToastProvider');
+    return {
+      toasts: [],
+      success: () => {},
+      error: () => {},
+      info: () => {},
+      warning: () => {},
+      dismiss: () => {},
+    };
   }
   return context;
 }
