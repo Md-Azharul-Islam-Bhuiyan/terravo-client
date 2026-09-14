@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useCallback, useRef } from 'react';
 
-export type ToastType = 'success' | 'error' | 'info' | 'warning';
+export type ToastType = 'success' | 'error' | 'info' | 'warning' | 'delete';
 
 export interface ToastItem {
   id: string;
@@ -18,6 +18,8 @@ interface ToastContextType {
   error: (message: string, description?: string, duration?: number) => void;
   info: (message: string, description?: string, duration?: number) => void;
   warning: (message: string, description?: string, duration?: number) => void;
+  delete: (message: string, description?: string, duration?: number) => void;
+  deleteToast: (message: string, description?: string, duration?: number) => void;
   dismiss: (id: string) => void;
 }
 
@@ -29,8 +31,13 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
   const addToast = useCallback(
     (type: ToastType, message: string, description?: string, duration = 4000) => {
+      // Auto-route deletion / removal keywords to the red 'delete' toast type
+      const resolvedType =
+        type === 'success' && /\b(deleted|delete|removed)\b/i.test(message)
+          ? 'delete'
+          : type;
       const id = `toast-${++counterRef.current}-${Date.now()}`;
-      const toast: ToastItem = { id, type, message, description, duration };
+      const toast: ToastItem = { id, type: resolvedType, message, description, duration };
       // Limit to 4 visible toasts at a time
       setToasts((prev) => [...prev.slice(-3), toast]);
 
@@ -62,9 +69,24 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     (msg: string, desc?: string, dur?: number) => addToast('warning', msg, desc, dur),
     [addToast],
   );
+  const deleteToast = useCallback(
+    (msg: string, desc?: string, dur?: number) => addToast('delete', msg, desc, dur),
+    [addToast],
+  );
 
   return (
-    <ToastContext.Provider value={{ toasts, success, error, info, warning, dismiss }}>
+    <ToastContext.Provider
+      value={{
+        toasts,
+        success,
+        error,
+        info,
+        warning,
+        delete: deleteToast,
+        deleteToast,
+        dismiss,
+      }}
+    >
       {children}
     </ToastContext.Provider>
   );
@@ -79,6 +101,8 @@ export function useToast() {
       error: () => {},
       info: () => {},
       warning: () => {},
+      delete: () => {},
+      deleteToast: () => {},
       dismiss: () => {},
     };
   }

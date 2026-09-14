@@ -155,7 +155,7 @@ export default function DestinationsPage() {
         prev.filter((d) => (d.id || d._id) !== deleteId),
       );
       setDeleteId(null);
-      toast.success("Destination deleted successfully!");
+      toast.delete("Destination deleted successfully!", "The destination has been permanently removed.");
     } catch {
       setError("Failed to delete destination");
       toast.error("Failed to delete destination");

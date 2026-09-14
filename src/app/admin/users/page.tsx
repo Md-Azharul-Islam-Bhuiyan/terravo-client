@@ -14,6 +14,7 @@ import {
   Globe,
   RefreshCw,
 } from "lucide-react";
+import { useToast } from "@/lib/context/ToastContext";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_SERVER_API_URL || "http://localhost:5000/api/v1";
@@ -33,6 +34,7 @@ interface UserRecord {
 }
 
 export default function UsersPage() {
+  const toast = useToast();
   const [users, setUsers] = useState<UserRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -99,9 +101,13 @@ export default function UsersPage() {
       });
       if (res.ok) {
         setUsers(users.filter((u) => u.id !== userId));
+        toast.delete("User deleted successfully!", "The user account has been permanently removed.");
+      } else {
+        toast.error("Failed to delete user", "An error occurred while deleting the account.");
       }
     } catch (err) {
       console.error("Failed to delete user:", err);
+      toast.error("Failed to delete user", "An unexpected network error occurred.");
     }
   };
 

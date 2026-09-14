@@ -13,6 +13,7 @@ import {
   Tag,
   RefreshCw,
 } from "lucide-react";
+import { useToast } from "@/lib/context/ToastContext";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_SERVER_API_URL || "http://localhost:5000/api/v1";
@@ -94,6 +95,7 @@ const defaultCategories: Category[] = [
 ];
 
 export default function CategoriesPage() {
+  const toast = useToast();
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -238,6 +240,7 @@ export default function CategoriesPage() {
       const updated = categories.filter((c) => c.id !== id);
       setCategories(updated);
       await saveToDatabase(updated);
+      toast.delete("Category deleted successfully!", "The category has been removed.");
     }
   };
 

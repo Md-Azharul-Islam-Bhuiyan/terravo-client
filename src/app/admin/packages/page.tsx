@@ -185,7 +185,7 @@ export default function PackagesPage() {
       if (!res.ok) throw new Error("Delete failed");
       setDeleteId(null);
       await fetchPackages();
-      toast.success("Package deleted successfully!");
+      toast.delete("Package deleted successfully!", "The package has been permanently removed.");
     } catch {
       setError("Failed to delete package");
       toast.error("Failed to delete package");

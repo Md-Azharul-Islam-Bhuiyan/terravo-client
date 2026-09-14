@@ -183,7 +183,7 @@ export default function BlogsPage() {
       if (!res.ok) throw new Error("Delete failed");
       setBlogs((prev) => prev.filter((b) => b.id !== deleteId));
       setDeleteId(null);
-      toast.success("Blog deleted successfully!");
+      toast.delete("Blog deleted successfully!", "The blog post has been permanently removed.");
     } catch {
       setError("Failed to delete blog");
       toast.error("Failed to delete blog");

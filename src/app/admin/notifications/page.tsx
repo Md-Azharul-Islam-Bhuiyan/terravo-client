@@ -12,6 +12,7 @@ import {
   Mail,
   RefreshCw,
 } from "lucide-react";
+import { useToast } from "@/lib/context/ToastContext";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_SERVER_API_URL || "http://localhost:5000/api/v1";
@@ -26,6 +27,7 @@ interface NotificationItem {
 }
 
 export default function NotificationsPage() {
+  const toast = useToast();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<"All" | "Unread">("All");
@@ -170,6 +172,7 @@ export default function NotificationsPage() {
 
   const deleteNotification = (id: string) => {
     setNotifications(notifications.filter((n) => n.id !== id));
+    toast.delete("Notification removed", "The notification has been deleted.");
   };
 
   const filtered = notifications.filter((n) =>

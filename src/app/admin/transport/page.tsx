@@ -206,7 +206,7 @@ export default function TransportPage() {
       if (!res.ok) throw new Error("Delete failed");
       setTransports((prev) => prev.filter((t) => (t.id || t._id) !== deleteId));
       setDeleteId(null);
-      toast.success("Vehicle deleted successfully!");
+      toast.delete("Vehicle deleted successfully!", "The vehicle has been permanently removed.");
     } catch {
       setError("Failed to delete vehicle");
       toast.error("Failed to delete vehicle");

@@ -473,10 +473,10 @@ const Topbar = () => {
             {/* Cart Button */}
             <button
               onClick={openCart}
-              className="relative flex items-center p-2 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-all text-slate-700 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white group"
+              className="relative flex items-center px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-all text-slate-700 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white group"
             >
               <BsCartFill
-                size={16}
+                size={10}
                 className="text-blue-400 group-hover:scale-110 transition-transform"
               />
               <span className="hidden sm:inline text-xs font-bold ml-1.5">

@@ -312,7 +312,7 @@ export default function ProductsPage() {
       if (!res.ok) throw new Error("Delete failed");
       setDeleteId(null);
       await fetchProducts();
-      toast.success("Product deleted successfully!");
+      toast.delete("Product deleted successfully!", "The product has been permanently removed.");
     } catch {
       setError("Failed to delete product");
       toast.error("Failed to delete product");
